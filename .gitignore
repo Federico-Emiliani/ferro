@@ -1,0 +1,13 @@
+# Screen di Wellness in cloud: solo riferimento locale, materiale protetto da copyright
+docs/riferimento/
+
+# Backup personali esportati dall'app
+ferro-backup-*.json
+
+# Sistema / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+node_modules/
+test-results/
+playwright-report/

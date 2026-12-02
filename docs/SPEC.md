@@ -1,0 +1,152 @@
+# Ferro – Specifiche funzionali
+
+Documento di riferimento per lo sviluppo. Aggiornarlo quando si decide o si cambia qualcosa.
+Ultimo aggiornamento: 2 dicembre 2026.
+
+## 1. Obiettivo e contesto
+
+App personale per la palestra di Federico, da usare sul telefono **Android** durante l'allenamento.
+
+- **Tipo**: PWA installabile da Chrome, funziona offline, senza backend.
+- **Dati**: solo sul telefono, con export/import JSON come backup.
+- **Lingua**: italiano. **Tema**: scuro.
+- **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
+- **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
+
+## 2. Stato attuale (v1.0)
+
+Tutto il codice è in un unico file, `index.html`, più `sw.js`, il manifest e le icone. Funzioni già presenti:
+
+- schede con esercizi, serie, ripetizioni e recupero;
+- allenamento attivo con righe di serie precompilate dalla volta precedente e spunta per singola serie;
+- timer di recupero che parte alla spunta della serie: −15/+15/Salta, suono, vibrazione, notifica, schermo sempre acceso;
+- storico per sessione, con rilevamento dei record (1RM stimato con Epley);
+- progressi: allenamenti per settimana; 1RM, carico max, volume e ripetizioni max per esercizio; elenco record;
+- impostazioni e backup JSON;
+- libreria di circa 45 esercizi in italiano, divisi per gruppo muscolare.
+
+I dati stanno in `localStorage`, chiave `ferro.v1`. **Le versioni nuove devono migrare questi dati senza perderli.**
+
+## 3. Funzioni richieste
+
+Priorità: **P1** essenziale · **P2** importante · **P3** extra.
+
+### F1 – Programma diviso in giorni (P1)
+- Un *programma* contiene più *giorni* (Giorno 1, Giorno 2, …). I giorni sono rinominabili, ad esempio "Giorno 1 – Petto/Spalle".
+- In cima alla schermata di allenamento c'è una barra con i giorni come tab. Si apre di default il giorno successivo all'ultimo svolto.
+- Ogni esercizio del giorno ha:
+  - un obiettivo in formato **serie×ripetizioni** (es. `4x6-8`);
+  - un recupero in **mm:ss** (es. `02:00`);
+  - una **nota personale** libera (es. "panca a 15°, spalle basse e petto sempre in fuori, aria dentro in negativa").
+- **Un solo programma attivo**: non serve gestirne più di uno. *(deciso il 2/12/2026)* Per cambiare scheda si modifica il programma o lo si sostituisce; lo storico resta.
+- Le schede attuali diventano giorni del programma, con la migrazione dei dati v1.
+
+### F2 – Schermata allenamento a card scorrevoli (P1)
+- Una card per esercizio, scorrimento orizzontale con swipe e pallini indicatori in basso.
+- Contenuto della card:
+  - numero e nome dell'esercizio;
+  - gruppi muscolari;
+  - pulsante ⓘ che apre il dettaglio (F6);
+  - **anteprima** dell'esercizio: anche il tap sull'anteprima apre il dettaglio;
+  - badge con l'obiettivo (`4x6-8`);
+  - badge con il recupero (`02:00`);
+  - nota personale;
+  - elenco delle serie fatte oggi.
+
+### F3 – Registrazione delle serie con "+" (P1)
+- Il pulsante **+** in fondo alla card aggiunge una serie: ripetizioni e kg.
+- I campi sono precompilati con la serie corrispondente dell'ultima sessione. Se manca, con la serie precedente di oggi.
+- Una serie salvata si può modificare o eliminare con un tap.
+- Il timer **non** parte da solo: lo avvia Federico dal badge del recupero (F5). *(deciso il 2/12/2026)*
+- Non c'è la spunta per singola serie: la spunta esiste solo per l'esercizio intero (F4). *(deciso il 2/12/2026)*
+
+### F4 – Spunta "esercizio completato" (P1)
+- Pulsante ✓ in alto a destra nella card. Segna l'esercizio come completato e lo registra nel **Diario** (F7) alla data di oggi.
+- Ogni esercizio si chiude da solo: non serve "terminare l'allenamento" per salvare.
+- Si può togliere la spunta.
+- La card completata mostra uno stato visivo chiaro.
+
+### F5 – Timer integrato (P1, in gran parte già presente)
+- Il timer parte dal **badge del recupero** sulla card e usa la durata impostata per quell'esercizio.
+- Sono già presenti: barra in sovrimpressione con conto alla rovescia, −15/+15/Salta, suono, vibrazione e notifica a fine recupero.
+
+### F6 – Dettaglio esercizio (P2)
+Si apre dal tap sull'anteprima o dal pulsante ⓘ. Ha tre schede (il **video 3D è escluso**):
+
+1. **Immagini**: posizione iniziale e finale dell'esercizio.
+2. **Informazioni**:
+   - schema muscolare con i muscoli colorati per ruolo: **principali**, **secondari**, **accessori**, con legenda;
+   - testo diviso in sezioni: *Posizione iniziale*, *Movimento*, *Scopo dell'esercizio*, *Respirazione*, *Consigli*, *Errori*.
+3. **Storico**:
+   - riquadro "I tuoi record": max peso e max ripetizioni, ciascuno con la sua data;
+   - elenco delle sessioni per data, con le serie in formato rip × kg;
+   - grafico dell'andamento, cioè lo stesso grafico di Progressi filtrato su questo esercizio.
+
+### F7 – Diario con calendario (P2)
+- In alto una striscia settimanale (lun–dom) con il mese, le frecce ‹ › e la possibilità di espandere la vista mensile.
+- I giorni con allenamenti sono marcati.
+- Selezionando un giorno compaiono gli esercizi completati quel giorno. Per ciascuno:
+  - miniatura;
+  - badge "Completato";
+  - nome;
+  - elenco "1ª serie: 10 rip × 20 kg";
+  - freccia › che apre il dettaglio o la modifica.
+- Un pulsante **+** permette di aggiungere un esercizio anche a un giorno passato, per recuperare allenamenti non registrati.
+
+### F8 – Progressi (P2, già presente)
+Restano i grafici attuali. Lo storico per esercizio (F6.3) riusa gli stessi componenti.
+
+### Extra proposti (P3)
+- registro del peso corporeo con grafico;
+- superset (due esercizi alternati con un unico recupero);
+- confronto rapido "oggi vs ultima volta" sulla card.
+
+## 4. Contenuti degli esercizi (immagini, muscoli, testi)
+
+**Vincolo di copyright.** Immagini e testi di Wellness in cloud sono © EvolutionFit e **non vanno copiati** nell'app, tanto più perché il repository su GitHub Pages è pubblico.
+
+**Fonti scelte o da usare** (verificate il 2/12/2026):
+
+| Contenuto | Fonte | Licenza e obblighi |
+|---|---|---|
+| **Immagini degli esercizi** | **Workout Guide** di Bryl Lim, github.com/bryllim/workout-guide (pacchetto npm `@bryllim/workout-guide`): 302 esercizi, 3 fotogrammi coerenti ciascuno, SVG 512×512 a sfondo trasparente | **CC BY-SA 4.0**: citare l'autore (Bryl Lim, ed Everkinetic per le pose originali) in `docs/CREDITS.md` e in una schermata "Crediti" dell'app. Le immagini modificate (es. ricolorate per il tema scuro) restano CC BY-SA 4.0. Testo di attribuzione esatto da prendere da `ATTRIBUTION.md` / `LICENSES.md` del progetto |
+| Immagini alternative o aggiuntive | Everkinetic, github.com/everkinetic/data (CC BY-SA 4.0); wger.de (licenza indicata per ogni immagine, quasi sempre CC BY-SA) | Stessi obblighi di attribuzione |
+| Elenco esercizi, muscoli principali e secondari, istruzioni | **free-exercise-db** (github.com/yuhonas/free-exercise-db), circa 870 esercizi | Dati in pubblico dominio (Unlicense). **Le sue immagini NON vanno usate**: il curatore ne dichiara origine e licenza sconosciute |
+| Schema muscolare | SVG del corpo (fronte/retro) disegnato per l'app, con le zone colorabili per ruolo | Nessun vincolo |
+| Testi della scheda Informazioni | Scritti ex novo in italiano, a partire dagli esercizi del programma di Federico | Nessun vincolo |
+
+Nota sullo stile: le illustrazioni di Wellness in cloud sono render 3D commerciali. Le alternative gratuite e legali sono disegni al tratto, meno realistici ma chiari. Le librerie 3D simili (Gym visual, WorkoutLabs) sono a pagamento.
+
+Da scartare: le immagini di free-exercise-db (origine ignota) e quelle di Gym visual ridistribuite in dataset su GitHub (proprietarie).
+
+Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali, secondari, accessori}, immagini [inizio, fine] (facoltative), testi delle sei sezioni (facoltativi). Gli esercizi creati dall'utente hanno gli stessi campi, compilabili a mano, con possibilità di aggiungere una foto propria dal telefono.
+
+## 5. Requisiti non funzionali
+- Offline completo dopo la prima apertura. Le immagini vanno messe in cache dal service worker o in IndexedDB.
+- Uso con una mano in palestra: pulsanti di almeno 44 px, input numerici con tastierino, nessun passaggio inutile.
+- Nessuna perdita di dati: migrazione versionata dello schema; promemoria di backup già presente.
+- Nessun framework né build obbligatoria, salvo decisione diversa (vedi §7). Moduli ES nativi.
+- A ogni rilascio si incrementa la versione della cache in `sw.js`.
+
+## 6. Piano di sviluppo
+
+| Fase | Contenuto | Esito atteso |
+|---|---|---|
+| 0 | Repository GitHub, GitHub Pages, codice suddiviso in moduli, test automatico del flusso principale (Playwright, viewport Android) | App online, installata sul telefono |
+| 1 | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 | Allenamento in stile Wellness in cloud |
+| 2 | F7 Diario con calendario | Calendario degli esercizi svolti |
+| 3 | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
+| 4 | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
+| 5 | Extra P3 | — |
+
+Ogni fase si chiude con: test superati, deploy, prova sul telefono, aggiornamento di questo documento.
+
+## 7. Decisioni
+Prese il 2/12/2026:
+1. Spunta solo per l'esercizio intero, non per la singola serie.
+2. Timer di recupero solo manuale, dal badge del recupero.
+3. Immagini: Workout Guide (CC BY-SA 4.0), vedi §4.
+4. Un solo programma di allenamento.
+5. Per ora l'app è usata solo da Federico: nessuna gestione multi-utente.
+
+Aperte: nessuna. Annotare qui le prossime.
