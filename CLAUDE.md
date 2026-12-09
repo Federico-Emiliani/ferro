@@ -24,14 +24,21 @@ Le specifiche complete, le priorità e il piano a fasi sono in **`docs/SPEC.md`*
 - Per immagini e dati degli esercizi usare solo fonti con licenza verificata (vedi SPEC §4). Annotare fonte e licenza in `docs/CREDITS.md`.
 
 ## Struttura attuale
-- `index.html`: tutta l'app v1.0 (CSS + JS inline). La Fase 0 prevede di dividerla in `css/`, `js/` (moduli: `store`, `ui`, `train`, `plans`, `history`, `progress`, `timer`, `charts`) e `data/` (libreria esercizi).
-- `sw.js`: service worker (cache + aggiornamento in background).
-- `manifest.webmanifest`, `icons/`: installazione PWA.
+- `index.html`: solo markup. Carica `css/app.css` e `js/main.js` (`<script type="module">`).
+- `js/`: `main` (eventi, azioni `data-a`, avvio), `util`, `store` (stato `S`, `load`/`save`, `setState`), `ui` (stato UI `ui.*`, `render`, pannello, selettore esercizi), `train`, `timer`, `plans`, `history`, `progress`, `charts`, `settings` (impostazioni e backup).
+- Ogni modulo di schermata esporta `actions`. `main.js` le unisce: un pulsante con `data-a="nome"` chiama `actions.nome`.
+- `data/exercises.js`: libreria esercizi predefinita.
+- `sw.js`: service worker (cache + aggiornamento in background). `manifest.webmanifest`, `icons/`: installazione PWA.
+- Con i moduli ES l'app non si apre più da `file://`: serve un server locale.
 
 ## Test
-- Server locale: `python -m http.server 8000`, oppure `npx serve`.
-- Test end-to-end con Playwright su viewport Android (Pixel 7). Flusso minimo: crea programma → allenamento → serie → timer → completa esercizio → diario/storico → progressi → export/import backup.
-- Prima di ogni commit: nessun errore in console e test verdi.
+- Server locale: `npm run serve` (equivale a `node tests/server.mjs`, poi apri http://localhost:8000/).
+- Test end-to-end: `npm test`. Usano Playwright su viewport Android (Pixel 7) e avviano da soli il server sulla porta 8123. Prima installazione: `npm install`, poi `npx playwright install chromium`.
+- `tests/flusso.spec.js`: crea scheda → allenamento → serie → timer → termina → storico → progressi → export/cancella/import backup.
+- `tests/dati.spec.js`: lettura di un backup v1 (`tests/fixtures/backup-v1.json`), scadenza del timer, funzionamento offline.
+- `tests/sw.spec.js`: fallisce se un file statico manca in `ASSETS`.
+- Ogni test fallisce se in console compaiono errori.
+- Prima di ogni commit: test verdi.
 
 ## Git e pubblicazione
 - Branch `main` pubblicato su GitHub Pages (root del repository).

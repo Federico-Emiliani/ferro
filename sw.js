@@ -1,10 +1,23 @@
 // Service worker di Ferro: rende l'app installabile e utilizzabile offline.
 // Strategia: risponde dalla cache (veloce/offline) e aggiorna la cache in background,
 // così una nuova versione pubblicata arriva al successivo avvio dell'app.
-const CACHE = 'ferro-v1';
+const CACHE = 'ferro-v2';
 const ASSETS = [
   './',
   './index.html',
+  './css/app.css',
+  './js/main.js',
+  './js/util.js',
+  './js/store.js',
+  './js/ui.js',
+  './js/timer.js',
+  './js/train.js',
+  './js/plans.js',
+  './js/history.js',
+  './js/progress.js',
+  './js/charts.js',
+  './js/settings.js',
+  './data/exercises.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -13,7 +26,10 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    // cache: 'reload' scavalca la cache HTTP del browser: tutti i file arrivano dalla stessa versione pubblicata
+    .then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

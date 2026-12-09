@@ -3,10 +3,16 @@
 Web app installabile (PWA) per la palestra: schede, log di serie/kg/ripetizioni, timer di recupero, storico e grafici dei progressi. Funziona offline; i dati restano salvati sul telefono.
 
 ## Contenuto
-- `index.html` – l'app (HTML + CSS + JS in un solo file)
+- `index.html` – struttura della pagina
+- `css/`, `js/`, `data/` – stile, codice (moduli ES) e libreria esercizi
 - `manifest.webmanifest` – nome, icone e colori per l'installazione
 - `sw.js` – service worker (funzionamento offline e aggiornamenti)
 - `icons/` – icone dell'app
+- `tests/`, `package.json`, `playwright.config.js` – test automatici, non servono all'app
+
+## Provarla sul PC
+Serve Node.js. Dalla cartella del progetto lancia `npm run serve` e apri http://localhost:8000/. Il doppio clic su `index.html` non funziona più: i moduli ES richiedono un server.
+Test automatici: `npm install`, `npx playwright install chromium` (solo la prima volta), poi `npm test`.
 
 ## Pubblicarla su GitHub Pages (gratis, ~5 minuti)
 1. Accedi a github.com (o crea un account gratuito).
@@ -21,7 +27,7 @@ Web app installabile (PWA) per la palestra: schede, log di serie/kg/ripetizioni,
 3. L'icona Ferro compare tra le app e si apre a schermo intero, anche senza connessione.
 
 ## Aggiornare l'app
-Ricarica su GitHub il nuovo `index.html` e, in `sw.js`, cambia `ferro-v1` in `ferro-v2`. Il telefono scarica la nuova versione al primo avvio con rete e la usa da quello successivo. I dati non vengono toccati.
+Fai il push su `main`. Prima, in `sw.js`, incrementa `CACHE` (es. `ferro-v2` → `ferro-v3`) e aggiungi ad `ASSETS` gli eventuali file nuovi. Il telefono scarica la nuova versione al primo avvio con rete e la usa da quello successivo. I dati non vengono toccati.
 
 ## Note
 - **Backup**: i dati stanno solo nel telefono. Se disinstalli l'app o cancelli i dati di Chrome, vanno persi. Usa ⚙︎ → *Esporta backup* ogni tanto e salva il file su Drive. *Importa backup* li ripristina, anche su un telefono nuovo.

@@ -1,0 +1,14 @@
+{
+  "name": "ferro",
+  "version": "1.1.0",
+  "private": true,
+  "description": "PWA personale per la palestra. Questo file serve solo per i test: l'app non ha build.",
+  "type": "module",
+  "scripts": {
+    "serve": "node tests/server.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}

@@ -1,7 +1,7 @@
 # Ferro – Specifiche funzionali
 
 Documento di riferimento per lo sviluppo. Aggiornarlo quando si decide o si cambia qualcosa.
-Ultimo aggiornamento: 2 dicembre 2026.
+Ultimo aggiornamento: 9 dicembre 2026.
 
 ## 1. Obiettivo e contesto
 
@@ -13,9 +13,9 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v1.0)
+## 2. Stato attuale (v1.1)
 
-Tutto il codice è in un unico file, `index.html`, più `sw.js`, il manifest e le icone. Funzioni già presenti:
+La v1.1 (Fase 0) ha le stesse funzioni della v1.0, con il codice diviso in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `plans`, `history`, `progress`, `charts`, `settings`) e `data/exercises.js`. Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni già presenti:
 
 - schede con esercizi, serie, ripetizioni e recupero;
 - allenamento attivo con righe di serie precompilate dalla volta precedente e spunta per singola serie;
@@ -132,7 +132,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 
 | Fase | Contenuto | Esito atteso |
 |---|---|---|
-| 0 | Repository GitHub, GitHub Pages, codice suddiviso in moduli, test automatico del flusso principale (Playwright, viewport Android) | App online, installata sul telefono |
+| 0 ✅ | Repository GitHub, GitHub Pages, codice suddiviso in moduli, test automatico del flusso principale (Playwright, viewport Android) | App online, installata sul telefono |
 | 1 | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 | Allenamento in stile Wellness in cloud |
 | 2 | F7 Diario con calendario | Calendario degli esercizi svolti |
 | 3 | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
@@ -148,5 +148,9 @@ Prese il 2/12/2026:
 3. Immagini: Workout Guide (CC BY-SA 4.0), vedi §4.
 4. Un solo programma di allenamento.
 5. Per ora l'app è usata solo da Federico: nessuna gestione multi-utente.
+
+Prese il 9/12/2026 (Fase 0):
+6. Versione mostrata nelle impostazioni: v1.1. Cache del service worker `ferro-v2`.
+7. Test con Playwright (Chromium, profilo Pixel 7) e un server statico in Node (`tests/server.mjs`), perché sul PC non c'è Python.
 
 Aperte: nessuna. Annotare qui le prossime.
