@@ -1,7 +1,7 @@
 # Ferro – Specifiche funzionali
 
 Documento di riferimento per lo sviluppo. Aggiornarlo quando si decide o si cambia qualcosa.
-Ultimo aggiornamento: 10 dicembre 2026.
+Ultimo aggiornamento: 10 dicembre 2026 (Fase 1).
 
 ## 1. Obiettivo e contesto
 
@@ -13,19 +13,22 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v1.1)
+## 2. Stato attuale (v2.0)
 
-La v1.1 (Fase 0) ha le stesse funzioni della v1.0, con il codice diviso in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `plans`, `history`, `progress`, `charts`, `settings`) e `data/exercises.js`. Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni già presenti:
+Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `history`, `progress`, `charts`, `settings`) e `data/exercises.js`. Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
 
-- schede con esercizi, serie, ripetizioni e recupero;
-- allenamento attivo con righe di serie precompilate dalla volta precedente e spunta per singola serie;
-- timer di recupero che parte alla spunta della serie: −15/+15/Salta, suono, vibrazione, notifica, schermo sempre acceso;
-- storico per sessione, con rilevamento dei record (1RM stimato con Epley);
+- **programma unico** diviso in giorni, ognuno con esercizi, obiettivo (`4x6-8`), recupero (mm:ss) e nota (F1);
+- schermata Allena con barra dei giorni, tab **Libero** e **card a scorrimento** con pallini (F2). Per ora l'anteprima è l'iniziale dell'esercizio, colorata per gruppo muscolare; ⓘ apre le ultime sessioni dell'esercizio;
+- serie aggiunte con **+**, precompilate dall'ultima sessione, modificabili o eliminabili con un tocco (F3);
+- **✓ per esercizio**: salva da sola, passa alla card successiva e segnala i record (F4);
+- timer avviato dal badge del recupero; −15/+15/Salta, suono, vibrazione, notifica (F5);
+- esercizi extra aggiunti al giorno senza modificare il programma;
+- storico per sessione, con i record (1RM stimato con Epley);
 - progressi: allenamenti per settimana; 1RM, carico max, volume e ripetizioni max per esercizio; elenco record;
-- impostazioni e backup JSON;
+- impostazioni e backup JSON (l'import accetta anche i backup v1);
 - libreria di circa 45 esercizi in italiano, divisi per gruppo muscolare.
 
-I dati stanno in `localStorage`, chiave `ferro.v1`. **Le versioni nuove devono migrare questi dati senza perderli.**
+I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 2). Il passaggio dalla v1 alla v2 è automatico. Prima di migrare, l'app salva i dati v1 originali in `ferro.v1.backup`. **Le versioni nuove devono migrare i dati senza perderli.**
 
 ## 3. Funzioni richieste
 
@@ -133,7 +136,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | Fase | Contenuto | Esito atteso |
 |---|---|---|
 | 0 ✅ | Repository GitHub, GitHub Pages, codice suddiviso in moduli, test automatico del flusso principale (Playwright, viewport Android) | App online, installata sul telefono |
-| 1 | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 | Allenamento in stile Wellness in cloud |
+| 1 🔄 | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 (implementata, in prova sul telefono) | Allenamento in stile Wellness in cloud |
 | 2 | F7 Diario con calendario | Calendario degli esercizi svolti |
 | 3 | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
 | 4 | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
@@ -154,5 +157,14 @@ Prese il 9/12/2026 (Fase 0):
 7. Test con Playwright (Chromium, profilo Pixel 7) e un server statico in Node (`tests/server.mjs`), perché sul PC non c'è Python.
 
 Esito Fase 0 (10/12/2026): v1.1 pubblicata e provata sul telefono. Dati conservati, aggiornamento arrivato, funziona offline. Attivata la 2FA sull'account GitHub.
+
+Prese il 10/12/2026 (Fase 1):
+8. Durante l'allenamento si possono aggiungere esercizi **extra** al giorno di oggi, senza modificare il programma.
+9. Le serie registrate contano nello storico e nei progressi anche se l'esercizio non è spuntato: la ✓ indica solo che l'esercizio è finito.
+10. La nota personale si modifica anche dalla card, oltre che dal Programma.
+11. Fino alle Fasi 3 e 4, l'anteprima è l'iniziale dell'esercizio, colorata per gruppo muscolare; ⓘ apre un pannello essenziale con le ultime sessioni.
+12. Lo schermo resta acceso **solo mentre il timer di recupero è attivo**.
+13. L'allenamento libero resta, come ultima tab **"Libero"** nella barra dei giorni.
+14. La migrazione v1 → v2 trasforma le schede in giorni con lo stesso nome; serie e ripetizioni diventano l'obiettivo (`3` + `8-10` → `3x8-10`). Le serie già spuntate di un allenamento lasciato aperto vengono salvate.
 
 Aperte: nessuna. Annotare qui le prossime.

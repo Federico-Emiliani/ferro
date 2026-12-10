@@ -1,42 +1,69 @@
-// Flusso principale: scheda → allenamento → serie → timer → termina → storico → progressi → backup.
+// Flusso principale v2: programma a giorni → card → serie con "+" → timer dal badge → spunta → storico → progressi → backup.
 import { readFileSync } from 'node:fs';
-import { test, expect, tab, setInput, check } from './helpers.js';
+import { test, expect, tab, card, addSet } from './helpers.js';
 
 test('flusso principale completo', async ({ page, dialogs }) => {
   await page.goto('./');
   await expect(page.locator('#title')).toHaveText('Allenamento');
-  await expect(page.getByText('Non hai ancora nessuna scheda')).toBeVisible();
+  await expect(page.getByText('Non hai ancora un programma')).toBeVisible();
+  await expect(page.locator('.daytab')).toHaveText(['Libero']);
 
-  // --- crea scheda ---
-  await page.locator('[data-a="newTpl"]').first().click();
-  await expect(page.locator('#title')).toHaveText('Nuova scheda');
-  await page.locator('#tplname').fill('Scheda A');
-
-  await page.locator('[data-a="tplAddEx"]').click();
+  // --- programma: due giorni ---
+  await page.locator('[data-a="newDay"]').first().click();
+  await expect(page.locator('#title')).toHaveText('Nuovo giorno');
+  await page.locator('#dayname').fill('Giorno 1 – Petto');
+  await page.locator('[data-a="dayAddEx"]').click();
   await page.locator('#pq').fill('panca piana bil');
   await page.locator('.pitem', { hasText: 'Panca piana bilanciere' }).click();
-  await page.locator('input[data-tf="sets"][data-k="0"]').fill('2');
-  await page.locator('input[data-tf="rest"][data-k="0"]').fill('60');
-
-  await page.locator('[data-a="tplAddEx"]').click();
+  await page.locator('[data-df="target"][data-k="0"]').fill('2x8');
+  await page.locator('[data-df="rest"][data-k="0"]').selectOption('60');
+  await page.locator('[data-df="note"][data-k="0"]').fill('panca a 15°');
+  await page.locator('[data-a="dayAddEx"]').click();
   await page.locator('[data-a="pickGroup"][data-g="Gambe"]').click();
   await page.locator('.pitem', { hasText: 'Squat bilanciere' }).click();
-  await expect(page.locator('input[data-tf="rest"][data-k="0"]')).toHaveValue('60'); // valori mantenuti
+  await expect(page.locator('[data-df="target"][data-k="0"]')).toHaveValue('2x8'); // valori mantenuti
+  await page.locator('[data-a="saveDay"]').click();
+  await expect(page.locator('#toast')).toHaveText('Giorno salvato');
+  await expect(page.locator('#title')).toHaveText('Programma');
+  await expect(page.locator('.card', { hasText: 'Giorno 1 – Petto' })).toContainText('2x8 · 01:00');
 
-  await page.locator('[data-a="saveTpl"]').click();
-  await expect(page.locator('#toast')).toHaveText('Scheda salvata');
-  await expect(page.locator('#title')).toHaveText('Schede');
-  await expect(page.locator('.card', { hasText: 'Scheda A' })).toContainText('2×8-10');
+  await page.locator('[data-a="newDay"]').click();
+  await expect(page.locator('#dayname')).toHaveValue('Giorno 2');
+  await page.locator('[data-a="dayAddEx"]').click();
+  await page.locator('#pq').fill('stacco da');
+  await page.locator('.pitem').first().click();
+  await page.locator('[data-a="saveDay"]').click();
 
-  // --- allenamento ---
+  // --- allenamento: si apre il primo giorno ---
   await tab(page, 'train');
-  await page.locator('.card.tpl', { hasText: 'Scheda A' }).locator('[data-a="start"]').click();
-  await expect(page.locator('#title')).toHaveText('Scheda A');
-  await expect(page.locator('.sg:not(.sh)')).toHaveCount(5); // 2 + 3 serie
+  await expect(page.locator('.daytab')).toHaveText(['Giorno 1 – Petto', 'Giorno 2', 'Libero']);
+  await expect(page.locator('.daytab.on')).toHaveText('Giorno 1 – Petto');
+  await expect(page.locator('.xcard')).toHaveCount(2);
+  const c0 = card(page, 0);
+  await expect(c0.locator('.xname')).toHaveText('1. Panca piana bilanciere');
+  await expect(c0.locator('.badges')).toContainText('2x8');
+  await expect(c0.locator('[data-a="rest"]')).toHaveText('⏱ 01:00');
+  await expect(c0.locator('.note')).toHaveText('panca a 15°');
 
-  await setInput(page, 0, 0, 'kg').fill('80');
-  await setInput(page, 0, 0, 'reps').fill('8');
-  await check(page, 0, 0);
+  // serie con "+": la seconda si precompila con la prima di oggi
+  await addSet(page, 0, 8, 80);
+  await expect(c0.locator('.setline')).toHaveText([/1ª serie\s*8 rip × 80 kg/]);
+  await c0.locator('[data-a="addOpen"]').click();
+  await expect(c0.locator('[data-add="reps"]')).toHaveValue('8');
+  await expect(c0.locator('[data-add="kg"]')).toHaveValue('80');
+  await c0.locator('[data-a="addSave"]').click();
+  await expect(c0.locator('.setline')).toHaveCount(2);
+  // ripetizioni obbligatorie
+  await c0.locator('[data-a="addOpen"]').click();
+  await c0.locator('[data-add="reps"]').fill('');
+  await c0.locator('[data-a="addSave"]').click();
+  await expect(page.locator('#toast')).toHaveText('Inserisci le ripetizioni');
+  await c0.locator('[data-a="addCancel"]').click();
+  await expect(c0.locator('.addform')).toHaveCount(0);
+
+  // il timer NON parte da solo: parte dal badge del recupero
+  await expect(page.locator('#timerbar')).toBeHidden();
+  await c0.locator('[data-a="rest"]').click();
   await expect(page.locator('#timerbar')).toBeVisible();
   await expect(page.locator('#tclock')).toHaveText(/^(1:00|0:5\d)$/);
   await page.locator('[data-a="timerAdd"][data-v="15"]').click();
@@ -44,60 +71,86 @@ test('flusso principale completo', async ({ page, dialogs }) => {
 
   // i dati sopravvivono a un ricaricamento (app chiusa e riaperta)
   await page.reload();
-  await expect(setInput(page, 0, 0, 'kg')).toHaveValue('80');
-  await expect(page.locator('.sg.done')).toHaveCount(1);
+  await expect(card(page, 0).locator('.setline')).toHaveCount(2);
   await expect(page.locator('#timerbar')).toBeVisible();
   await page.locator('[data-a="timerSkip"]').click();
   await expect(page.locator('#timerbar')).toBeHidden();
 
-  // serie vuota spuntata: si precompila con la serie precedente
-  await expect(setInput(page, 0, 1, 'kg')).toHaveAttribute('placeholder', '80');
-  await check(page, 0, 1);
-  await expect(setInput(page, 0, 1, 'kg')).toHaveValue('80');
-  await expect(setInput(page, 0, 1, 'reps')).toHaveValue('8');
+  // modifica ed eliminazione di una serie
+  await c0.locator('.setline').nth(1).click();
+  await page.locator('#esReps').fill('7');
+  await page.locator('[data-a="setSave"]').click();
+  await expect(c0.locator('.setline').nth(1)).toContainText('7 rip × 80 kg');
+  await c0.locator('.setline').nth(1).click();
+  await page.locator('[data-a="setDel"]').click();
+  await expect(c0.locator('.setline')).toHaveCount(1);
+  await addSet(page, 0);
+  await expect(c0.locator('.setline').nth(1)).toContainText('8 rip × 80 kg');
 
-  await setInput(page, 1, 0, 'kg').fill('100');
-  await setInput(page, 1, 0, 'reps').fill('5');
-  await check(page, 1, 0);
-  await expect(page.locator('.sg.done')).toHaveCount(3);
+  // nota modificata dalla card
+  await c0.locator('[data-a="note"]').click();
+  await page.locator('#noteTxt').fill('spalle basse');
+  await page.locator('[data-a="noteSave"]').click();
+  await expect(c0.locator('.note')).toHaveText('spalle basse');
 
-  // --- termina ---
-  await page.locator('[data-a="finish"]').click();
-  expect(dialogs.at(-1)).toContain('2 serie non spuntate');
-  const sheet = page.locator('#sheetPanel');
-  await expect(sheet).toContainText('Allenamento completato!');
-  await expect(sheet.locator('.stat').nth(1)).toContainText('3');
-  await expect(sheet.locator('.stat').nth(2)).toContainText('1780');
-  await sheet.locator('[data-a="closeSheet"]').click();
-  await expect(page.locator('#timerbar')).toBeHidden();
-  await expect(page.getByText('Ultimo allenamento')).toBeVisible();
+  // spunta: la card diventa completata e si passa al prossimo esercizio
+  await c0.locator('[data-a="done"]').click();
+  await expect(page.locator('#toast')).toHaveText('Esercizio completato ✓');
+  await expect(c0).toHaveClass(/done/);
+  await expect(page.locator('.dot').nth(0)).toHaveClass(/ok/);
+  await expect(page.locator('.dot').nth(1)).toHaveClass(/on/);
+  // la spunta si può togliere e rimettere
+  await c0.locator('[data-a="done"]').click();
+  await expect(c0).not.toHaveClass(/done/);
+  await c0.locator('[data-a="done"]').click();
+  await expect(c0).toHaveClass(/done/);
+
+  // senza serie non si può spuntare
+  const c1 = card(page, 1);
+  await c1.locator('[data-a="done"]').click();
+  await expect(page.locator('#toast')).toHaveText('Aggiungi almeno una serie');
+  await addSet(page, 1, 5, 100);
+
+  // esercizio extra (non modifica il programma)
+  await page.locator('[data-a="extraAdd"]').click();
+  await page.locator('#pq').fill('curl a mart');
+  await page.locator('.pitem').first().click();
+  await expect(page.locator('.xcard')).toHaveCount(3);
+  await expect(card(page, 2)).toContainText('extra');
+  await addSet(page, 2, 12, 14);
+
+  // allenamento libero
+  await page.locator('.daytab', { hasText: 'Libero' }).click();
+  await expect(page.getByText('Allenamento libero: scegli gli esercizi')).toBeVisible();
+  await page.locator('[data-a="extraAdd"]').click();
+  await page.locator('#pq').fill('plank');
+  await page.locator('.pitem').first().click();
+  await addSet(page, 0, 60);
+  await expect(card(page, 0).locator('.setline')).toContainText('60 rip × corpo libero');
 
   // --- storico ---
   await tab(page, 'history');
-  await expect(page.locator('.sess')).toHaveCount(1);
-  await page.locator('.sess').click();
-  await expect(sheet).toContainText('Panca piana bilanciere');
-  await expect(sheet).toContainText('80 kg × 8');
-  await expect(sheet).toContainText('100 kg × 5');
+  await expect(page.locator('.sess')).toHaveCount(2);
+  await page.locator('.sess', { hasText: 'Giorno 1 – Petto' }).click();
+  const sheet = page.locator('#sheetPanel');
+  await expect(sheet).toContainText('1ª serie: 8 rip × 80 kg');
+  await expect(sheet).toContainText('Squat bilanciere');
+  await expect(sheet).toContainText('Curl a martello');
   await sheet.locator('[data-a="closeSheet"]').click();
 
   // --- progressi ---
   await tab(page, 'progress');
-  await expect(page.locator('#pex option:checked')).toHaveText('Panca piana bilanciere (1)');
+  await expect(page.locator('.stat').first()).toContainText('2');
+  await page.locator('#pex').selectOption({ label: 'Panca piana bilanciere (1)' });
   await expect(page.locator('.recs')).toContainText('101,3 kg');
   await expect(page.locator('.prrow', { hasText: 'Squat bilanciere' })).toContainText('117');
-  await page.locator('[data-a="metric"][data-v="max"]').click();
-  await expect(page.locator('svg.chart').last()).toContainText('ultimo: 80 kg');
-  await page.locator('#pex').selectOption({ label: 'Squat bilanciere (1)' });
-  await expect(page.locator('svg.chart').last()).toContainText('ultimo: 100 kg');
 
-  // --- nuova sessione: precompilata dall'ultima, poi annullata ---
-  await tab(page, 'train');
-  await page.locator('.card.tpl', { hasText: 'Scheda A' }).locator('[data-a="start"]').click();
-  await expect(setInput(page, 0, 0, 'kg')).toHaveAttribute('placeholder', '80');
-  await expect(page.locator('.sg .prev').first()).toHaveText('80 kg × 8');
-  await page.locator('[data-a="cancel"]').click();
-  await expect(page.locator('#title')).toHaveText('Allenamento');
+  // --- il programma non contiene l'extra, la nota è aggiornata ---
+  await tab(page, 'program');
+  await expect(page.locator('.card', { hasText: 'Giorno 1 – Petto' })).not.toContainText('Curl');
+  await page.locator('.card', { hasText: 'Giorno 1 – Petto' }).locator('[data-a="editDay"]').click();
+  await expect(page.locator('[data-df="note"][data-k="0"]')).toHaveValue('spalle basse');
+  await page.locator('[data-a="cancelDay"]').click();
 
   // --- export backup ---
   await page.locator('header [data-a="settings"]').click();
@@ -105,63 +158,72 @@ test('flusso principale completo', async ({ page, dialogs }) => {
   expect(download.suggestedFilename()).toMatch(/^ferro-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const file = await download.path();
   const backup = JSON.parse(readFileSync(file, 'utf8'));
-  expect(backup.v).toBe(1);
-  expect(backup.sessions).toHaveLength(1);
-  expect(backup.templates).toHaveLength(1);
-  expect(backup.active).toBeNull();
+  expect(backup.v).toBe(2);
+  expect(backup.sessions).toHaveLength(2);
+  expect(backup.program.days).toHaveLength(2);
   await expect(sheet).toContainText('Ultimo: oggi');
 
-  // --- cancella tutto ---
+  // --- cancella tutto e reimporta ---
   await page.locator('[data-a="wipe"]').click();
   await expect(page.locator('#toast')).toHaveText('Dati cancellati');
-  await expect(page.getByText('Non hai ancora nessuna scheda')).toBeVisible();
-
-  // --- import backup ---
+  await expect(page.getByText('Non hai ancora un programma')).toBeVisible();
   await page.locator('header [data-a="settings"]').click();
   await page.setInputFiles('#impf', file);
-  await expect.poll(() => dialogs.at(-1)).toContain('1 allenamenti e 1 schede');
+  await expect.poll(() => dialogs.at(-1)).toContain('2 allenamenti e 2 giorni di programma');
   await expect(page.locator('#toast')).toHaveText('Backup importato');
+  await expect(page.locator('.daytab')).toHaveText(['Giorno 1 – Petto', 'Giorno 2', 'Libero']);
+  await expect(card(page, 0)).toHaveClass(/done/);
   await tab(page, 'history');
-  await expect(page.locator('.sess')).toHaveCount(1);
-  await tab(page, 'plans');
-  await expect(page.locator('.card', { hasText: 'Scheda A' })).toBeVisible();
+  await expect(page.locator('.sess')).toHaveCount(2);
 });
 
-test('allenamento libero, sostituisci ed elimina esercizio', async ({ page }) => {
+test('modifica del programma e rimozione di un extra', async ({ page }) => {
   await page.goto('./');
-  await page.locator('[data-a="start"][data-id=""]').click();
-  await expect(page.locator('#title')).toHaveText('Allenamento libero');
-  await page.locator('#pq').fill('curl a mart');
+  for (const name of ['A', 'B']) {
+    await page.locator('[data-a="newDay"]').first().click();
+    await page.locator('#dayname').fill(name);
+    for (const q of ['lat machine', 'pulley']) {
+      await page.locator('[data-a="dayAddEx"]').click();
+      await page.locator('#pq').fill(q);
+      await page.locator('.pitem').first().click();
+    }
+    await page.locator('[data-a="saveDay"]').click();
+  }
+  const names = () => page.locator('#view > .card b.grow');
+  const edit = name => page.locator('#view > .card').filter({ has: page.locator('b.grow', { hasText: new RegExp(`^${name}$`) }) }).locator('[data-a="editDay"]').click();
+  await expect(names()).toHaveText(['A', 'B']);
+  await page.locator('[data-a="dayMove"][data-k="1"]').click();
+  await expect(names()).toHaveText(['B', 'A']);
+
+  // riordina e rimuovi esercizi, duplica, elimina
+  await edit('A');
+  await page.locator('[data-a="itemMove"][data-k="0"][data-v="1"]').click();
+  await expect(page.locator('#view .exhead b')).toHaveText(['1. Pulley basso', '2. Lat machine']);
+  await page.locator('[data-a="itemDel"][data-k="1"]').click();
+  await page.locator('[data-a="saveDay"]').click();
+  await edit('A');
+  await page.locator('[data-a="dupDay"]').click();
+  await expect(names()).toHaveText(['B', 'A', 'A (copia)']);
+  await edit('B');
+  await page.locator('[data-a="delDay"]').click();
+  await expect(names()).toHaveText(['A', 'A (copia)']);
+
+  // extra aggiunto e rimosso dal pannello ⓘ
+  await tab(page, 'train');
+  await expect(page.locator('.xcard')).toHaveCount(1);
+  await page.locator('[data-a="extraAdd"]').click();
+  await page.locator('#pq').fill('face pull');
   await page.locator('.pitem').first().click();
-  await expect(page.locator('.exhead b')).toHaveText('Curl a martello');
+  await expect(page.locator('.xcard')).toHaveCount(2);
+  await card(page, 1).locator('.pill.info').click();
+  await expect(page.locator('#sheetPanel')).toContainText('Face pull');
+  await page.locator('[data-a="extraDel"]').click();
+  await expect(page.locator('.xcard')).toHaveCount(1);
 
-  // nuovo esercizio personalizzato
-  await page.locator('[data-a="addEx"]').click();
-  await page.locator('details.newex summary').click();
-  await page.locator('#nxn').fill('Panca Larsen');
-  await page.locator('[data-a="newEx"]').click();
-  await expect(page.locator('.exhead b')).toHaveText(['Curl a martello', 'Panca Larsen']);
-
-  await page.locator('[data-a="exMenu"][data-i="1"]').click();
-  await page.locator('[data-a="exMove"]').click();
-  await expect(page.locator('.exhead b')).toHaveText(['Panca Larsen', 'Curl a martello']);
-
-  await page.locator('[data-a="exMenu"][data-i="1"]').click();
-  await page.locator('[data-a="exReplace"]').click();
-  await page.locator('#pq').fill('french');
-  await page.locator('.pitem').first().click();
-  await expect(page.locator('.exhead b')).toHaveText(['Panca Larsen', 'French press']);
-
-  await page.locator('[data-a="exMenu"][data-i="0"]').click();
-  await page.locator('[data-a="exRemove"]').click();
-  await expect(page.locator('.exhead b')).toHaveText(['French press']);
-
-  await page.locator('[data-a="addSet"][data-i="0"]').click();
-  await expect(page.locator('.sg:not(.sh)')).toHaveCount(4);
-  await page.locator('[data-a="delSet"][data-i="0"]').click();
-  await expect(page.locator('.sg:not(.sh)')).toHaveCount(3);
-
-  await page.locator('[data-a="restPick"][data-i="0"]').click();
-  await page.locator('[data-a="setRest"][data-v="120"]').click();
-  await expect(page.locator('[data-a="restPick"]')).toHaveText('⏱ recupero 120s');
+  // una serie eliminata lascia la card vuota e non crea sessioni nello storico
+  await addSet(page, 0, 10, 50);
+  await card(page, 0).locator('.setline').click();
+  await page.locator('[data-a="setDel"]').click();
+  await tab(page, 'history');
+  await expect(page.getByText('Nessun allenamento registrato')).toBeVisible();
 });

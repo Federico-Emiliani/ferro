@@ -14,3 +14,5 @@ export const clock = ms => {const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(
 export const dayStart = t => {const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 export const rel = t => {const n=Math.round((dayStart(Date.now())-dayStart(t))/DAY);return n<=0?'oggi':n===1?'ieri':n+' giorni fa'};
 export function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
+/** Secondi → "mm:ss" (es. 120 → "02:00"). */
+export const mmss = sec => {const s=Math.max(0,Math.round(sec||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};

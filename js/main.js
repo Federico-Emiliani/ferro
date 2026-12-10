@@ -1,22 +1,22 @@
 // Punto di ingresso: collega le azioni dei pulsanti (attributo data-a), gli eventi globali e l'avvio.
-import { $, clock, toast } from './util.js';
+import { $, toast } from './util.js';
 import { S, load, save } from './store.js';
 import { ui, render, renderPick, actions as uiActions } from './ui.js';
 import { updTimer, unlockAudio, wake, unwake, actions as timerActions } from './timer.js';
 import { actions as trainActions } from './train.js';
-import { actions as plansActions } from './plans.js';
+import { actions as programActions } from './program.js';
 import { actions as historyActions } from './history.js';
 import { actions as progressActions } from './progress.js';
 import { doImport, actions as settingsActions } from './settings.js';
 
 /* ============ eventi ============ */
-const A = {...uiActions, ...timerActions, ...trainActions, ...plansActions, ...historyActions, ...progressActions, ...settingsActions};
+const A = {...uiActions, ...timerActions, ...trainActions, ...programActions, ...historyActions, ...progressActions, ...settingsActions};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f)f(b.dataset,b,e)});
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('input',e=>{const t=e.target;
-  if(t.dataset.f&&S.active){const s=S.active.entries[+t.dataset.i].sets[+t.dataset.j];s[t.dataset.f]=t.value;save(true)}
-  else if(t.dataset.tf&&ui.editTpl){if(t.dataset.tf==='name')ui.editTpl.name=t.value;else ui.editTpl.items[+t.dataset.k][t.dataset.tf]=t.value}
+  if(t.dataset.add){ui.addDraft[t.dataset.add]=t.value}
+  else if(t.dataset.df&&ui.editDay){if(t.dataset.df==='name')ui.editDay.name=t.value;else ui.editDay.items[+t.dataset.k][t.dataset.df]=t.value}
   else if(t.id==='pq'){ui.pickQ=t.value;renderPick();const n=$('#nxn');if(n)n.value=t.value}
 });
 document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;
@@ -28,10 +28,10 @@ document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;
     const p=await Notification.requestPermission();if(p!=='granted'){t.checked=false;toast('Permesso notifiche negato');return}}
   S.settings[c]=t.checked;save();if(c==='wake'){t.checked?wake():unwake()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.sg input')){e.preventDefault();e.target.blur()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.addform input')){e.preventDefault();e.target.blur()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){updTimer();wake()}});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ui.installEvt=e});
-setInterval(()=>{updTimer();const el=$('#elapsed');if(el&&S.active)el.textContent=clock(Date.now()-S.active.start)},250);
+setInterval(updTimer,250);
 
 /* ============ avvio ============ */
 load();render();wake();

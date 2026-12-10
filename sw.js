@@ -1,7 +1,7 @@
 // Service worker di Ferro: rende l'app installabile e utilizzabile offline.
 // Strategia: risponde dalla cache (veloce/offline) e aggiorna la cache in background,
 // così una nuova versione pubblicata arriva al successivo avvio dell'app.
-const CACHE = 'ferro-v2';
+const CACHE = 'ferro-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,7 @@ const ASSETS = [
   './js/ui.js',
   './js/timer.js',
   './js/train.js',
-  './js/plans.js',
+  './js/program.js',
   './js/history.js',
   './js/progress.js',
   './js/charts.js',

@@ -25,7 +25,7 @@ h2.sec:first-child{margin-top:4px}
 .btn.danger{background:transparent;color:var(--red);border-color:#4a2a2e}
 .btn.wide{display:block;width:100%;margin:0 0 10px;padding:14px}
 .btn.sm{padding:7px 12px;font-size:14px;border-radius:10px}
-.icon{background:none;border:0;color:var(--mut);font-size:20px;width:40px;height:40px;border-radius:10px;flex:none}
+.icon{background:none;border:0;color:var(--mut);font-size:20px;width:44px;height:44px;border-radius:10px;flex:none}
 .icon:active{background:var(--card2)}
 .icon.red{color:var(--red)}
 .link{background:none;border:0;padding:0;color:var(--acc);font-size:13px}
@@ -35,24 +35,46 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .lbl{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
 .empty{text-align:center;padding:40px 16px;color:var(--mut)}
 .empty .big{font-size:44px;margin-bottom:6px}
-/* allenamento */
-.tpl .btn{flex:none}
-.sesshead{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 12px}
-.sesshead b{font-size:22px;font-variant-numeric:tabular-nums}
+/* allenamento: barra giorni e card */
 .exhead{display:flex;align-items:flex-start;gap:6px;margin-bottom:8px}
 .exhead b{font-size:17px}
-.sg{display:grid;grid-template-columns:24px minmax(0,1fr) 72px 60px 44px;gap:6px;align-items:center;margin-bottom:6px}
-.sg.sh{font-size:12px;color:var(--mut);margin-bottom:4px}
-.sg.sh span:nth-child(3),.sg.sh span:nth-child(4){text-align:center}
-.sg .sn{color:var(--mut);font-weight:650;text-align:center}
-.sg .prev{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sg input{width:100%;height:42px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:9px;text-align:center;font:inherit;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
-.sg input::placeholder{color:#596173;font-weight:500}
-.sg input:focus{outline:2px solid var(--acc);outline-offset:-1px}
-.chk{height:42px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-size:19px;font-weight:800}
-.sg.done input{background:rgba(61,220,132,.10);border-color:rgba(61,220,132,.35)}
-.sg.done .chk{background:var(--ok);border-color:var(--ok);color:#06210f}
-.exfoot{display:flex;gap:8px;margin-top:8px}
+.daybar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 12px;padding:2px 14px}
+.daybar::-webkit-scrollbar{display:none}
+.daytab{flex:none;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:0 16px;font-size:14px;font-weight:650;white-space:nowrap}
+.daytab.on{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.deck{position:relative;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -14px;padding:0 14px 4px;scroll-padding:0 14px;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.xcard{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.xcard.done{border-color:var(--ok);background:linear-gradient(180deg,rgba(61,220,132,.10),var(--card) 140px)}
+.xhead{display:flex;align-items:flex-start;gap:12px}
+.xname{display:block;font-size:19px;line-height:1.25;margin:1px 0}
+.thumb{flex:none;width:64px;height:64px;border-radius:14px;border:0;background:color-mix(in srgb,var(--g) 22%,var(--card2));color:var(--g);font-size:28px;font-weight:800}
+.tick{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--line);background:var(--card2);color:var(--mut);font-size:24px;font-weight:900}
+.tick.on{background:var(--ok);border-color:var(--ok);color:#06210f}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:44px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:0 14px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill.acc{background:rgba(198,244,50,.12);border-color:rgba(198,244,50,.45);color:var(--acc)}
+.pill.info{color:var(--mut);font-size:18px;padding:0 13px;margin-left:auto}
+.note{display:block;width:100%;text-align:left;background:#1d2029;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:#c9ced8;white-space:pre-wrap;min-height:44px}
+.note.empty{color:var(--mut)}
+.sets{list-style:none;margin:10px 0 0;padding:0}
+.setline{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;background:none;border:0;border-bottom:1px solid var(--line);padding:0 4px;text-align:left;font-variant-numeric:tabular-nums}
+.setline b{flex:1;font-size:16px}
+.last{margin:8px 2px 0}
+.addset{margin:12px 0 0;min-height:48px;font-size:17px}
+.addform{display:flex;align-items:flex-end;gap:8px;margin-top:12px}
+.addform label{flex:1;font-size:12px;color:var(--mut);min-width:0}
+.addform input{display:block;width:100%;height:48px;margin-top:4px;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;text-align:center;font:inherit;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.addform input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.addform .btn{height:48px}
+.addform.big{margin:6px 0 14px}
+.dots{display:flex;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+.dot{width:26px;height:32px;background:none;border:0;padding:0;display:grid;place-items:center}
+.dot i{width:8px;height:8px;border-radius:50%;background:#3a404d;transition:.15s}
+.dot.ok i{background:var(--ok)}
+.dot.on i{width:20px;border-radius:5px;background:var(--acc)}
+.notebox{background:var(--card2);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+.hsess{margin-bottom:10px}
 /* timer */
 #timerbar{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:7;background:#1b2030;border:1px solid var(--acc);border-radius:16px;padding:10px 10px 14px;display:flex;align-items:center;gap:8px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:620px;margin:0 auto}
 #timerbar[hidden]{display:none}
@@ -60,10 +82,11 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 #tlabel{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:11px;color:var(--mut);pointer-events:none}
 #tprog{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0;transition:width .25s linear}
 #timerbar .btn{padding:9px 10px;min-width:54px}
-/* schede */
-.tgrid{display:grid;grid-template-columns:1fr 1.3fr 1.2fr;gap:8px}
-.tgrid label{font-size:12px;color:var(--mut)}
-.tgrid .inp{margin-top:4px;padding:9px 10px;text-align:center}
+/* programma */
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dgrid label{font-size:12px;color:var(--mut)}
+.dgrid .inp{margin-top:4px;padding:9px 10px}
+textarea.inp{resize:vertical;font-size:15px;margin-top:4px}
 /* storico */
 .sess{display:flex;gap:12px;align-items:center}
 .sdate{flex:none;width:44px;text-align:center;background:var(--card2);border-radius:10px;padding:6px 0;line-height:1.1}
@@ -103,7 +126,6 @@ details.newex{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 details.newex summary{color:var(--acc);font-weight:650;padding:6px 0;list-style:none}
 details.newex .inp,details.newex .btn{margin-top:8px}
 .menu .btn{display:block;width:100%;text-align:left;margin-bottom:8px}
-.restgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .setrow select{width:auto}
 .setrow input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}

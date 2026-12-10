@@ -2,20 +2,21 @@
 import { $, esc, uid, toast } from './util.js';
 import { S, save } from './store.js';
 import { GROUPS } from '../data/exercises.js';
-import { vTrain } from './train.js';
-import { vPlans } from './plans.js';
+import { vTrain, mountTrain } from './train.js';
+import { vProgram } from './program.js';
 import { vHistory } from './history.js';
 import { vProgress } from './progress.js';
 import { renderTimer } from './timer.js';
 
 /** Stato dell'interfaccia (non salvato). */
-export const ui = {tab:'train', editTpl:null, progEx:null, progMetric:'e1rm', pickCb:null, pickGroup:'', pickQ:'', installEvt:null};
-const TITLES = {train:'Allenamento',plans:'Schede',history:'Storico',progress:'Progressi'};
+export const ui = {tab:'train', day:null, card:{}, adding:null, addDraft:{reps:'',kg:''}, editDay:null, progEx:null, progMetric:'e1rm', pickCb:null, pickGroup:'', pickQ:'', installEvt:null};
+const TITLES = {train:'Allenamento',program:'Programma',history:'Storico',progress:'Progressi'};
 
 export function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
-  $('#title').textContent=ui.tab==='train'&&S.active?S.active.name:ui.tab==='plans'&&ui.editTpl?(ui.editTpl.id?'Modifica scheda':'Nuova scheda'):TITLES[ui.tab];
-  $('#view').innerHTML={train:vTrain,plans:vPlans,history:vHistory,progress:vProgress}[ui.tab]();
+  $('#title').textContent=ui.tab==='program'&&ui.editDay?(ui.editDay.id?'Modifica giorno':'Nuovo giorno'):TITLES[ui.tab];
+  $('#view').innerHTML={train:vTrain,program:vProgram,history:vHistory,progress:vProgress}[ui.tab]();
+  if(ui.tab==='train')mountTrain();
   renderTimer();
 }
 
@@ -23,7 +24,7 @@ export function render(){
 export function openSheet(html){$('#sheetPanel').innerHTML=html;$('#sheet').hidden=false;document.body.classList.add('noscroll');$('#sheetPanel').scrollTop=0}
 export function closeSheet(){$('#sheet').hidden=true;document.body.classList.remove('noscroll');ui.pickCb=null}
 export function openPicker(cb,title){ui.pickCb=cb;ui.pickQ='';ui.pickGroup='';
-  openSheet(`<div class="sheet-h"><b>${title||'Aggiungi esercizio'}</b><button class="icon" data-a="closeSheet">✕</button></div>
+  openSheet(`<div class="sheet-h"><b>${title||'Aggiungi esercizio'}</b><button class="icon" data-a="closeSheet" aria-label="Chiudi">✕</button></div>
   <input id="pq" class="inp" placeholder="Cerca esercizio…" autocomplete="off">
   <div class="chips">${['',...GROUPS].map(g=>`<button class="chip${g===''?' on':''}" data-a="pickGroup" data-g="${g}">${g||'Tutti'}</button>`).join('')}</div>
   <div id="plist" class="plist"></div>
@@ -36,7 +37,7 @@ export function renderPick(){const q=ui.pickQ.trim().toLowerCase();
 function pick(id){const cb=ui.pickCb;closeSheet();if(cb)cb(id)}
 
 export const actions = {
-  tab:d=>{ui.tab=d.tab;ui.editTpl=null;render();scrollTo(0,0)},
+  tab:d=>{ui.tab=d.tab;ui.editDay=null;ui.adding=null;render();scrollTo(0,0)},
   closeSheet:()=>closeSheet(),
   pickGroup:(d,b)=>{ui.pickGroup=d.g;document.querySelectorAll('#sheetPanel .chip').forEach(c=>c.classList.toggle('on',c===b));renderPick()},
   pick:d=>pick(d.id),
