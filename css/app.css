@@ -89,10 +89,37 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .dgrid label{font-size:12px;color:var(--mut)}
 .dgrid .inp{margin-top:4px;padding:9px 10px}
 textarea.inp{resize:vertical;font-size:15px;margin-top:4px}
-/* storico */
-.sess{display:flex;gap:12px;align-items:center}
-.sdate{flex:none;width:44px;text-align:center;background:var(--card2);border-radius:10px;padding:6px 0;line-height:1.1}
-.sdate b{display:block;font-size:19px}.sdate span{font-size:11px;color:var(--mut);text-transform:uppercase}
+/* diario */
+.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 6px;margin-bottom:6px}
+.calhead{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.calhead b{font-size:17px}
+.calhead .icon{font-size:26px;color:var(--acc)}
+.icon:disabled{opacity:.25}
+.cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cgrid.wd span{font-size:12px;color:var(--mut);padding:2px 0}
+.cday{position:relative;height:48px;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-variant-numeric:tabular-nums}
+.cday b{font-size:16px;font-weight:650}
+.cday i{width:6px;height:6px;border-radius:50%;background:transparent}
+.cday.has i{background:var(--acc)}
+.cday.today b{color:var(--acc)}
+.cday.sel{background:var(--accf)}
+.cday.sel b{color:#fff}.cday.sel.has i{background:#fff}
+.cday.dim b{color:#4f5d7a}
+.cday:disabled{opacity:.3}
+.calfoot{display:flex;justify-content:center;gap:8px;margin-top:4px}
+.calfoot .btn{min-height:40px}
+.empty.sm{padding:18px 10px}
+.dsess{margin-bottom:8px}
+.dsess>.row{margin:6px 2px 6px}
+.drow{display:flex;align-items:flex-start;gap:12px;padding:12px}
+.drow .grow{display:flex;flex-direction:column;gap:2px;min-width:0}
+.thumb.sm{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;font-size:20px;flex:none}
+.sheet-h .thumb.sm{width:40px;height:40px;font-size:18px}
+.dname{font-size:16px}
+.dsets{display:flex;flex-direction:column;font-size:14px;color:#c8d3e8;font-variant-numeric:tabular-nums}
+.chev{align-self:center;font-size:28px;color:var(--mut);padding:0 2px}
+.ok-badge{display:inline-block;background:rgba(61,220,132,.16);color:var(--ok);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+/* elenchi e avvisi */
 .setlist{margin:4px 0 0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
 .setlist li{padding:3px 0;color:#c8d3e8;font-size:15px}
 .badge{display:inline-block;background:rgba(0,71,171,.35);color:var(--acc);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:2px}

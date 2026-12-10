@@ -128,15 +128,17 @@ test('flusso principale completo', async ({ page, dialogs }) => {
   await addSet(page, 0, 60);
   await expect(card(page, 0).locator('.setline')).toContainText('60 rip × corpo libero');
 
-  // --- storico ---
-  await tab(page, 'history');
-  await expect(page.locator('.sess')).toHaveCount(2);
-  await page.locator('.sess', { hasText: 'Giorno 1 – Petto' }).click();
+  // --- diario: oggi ci sono i due allenamenti ---
+  await tab(page, 'diary');
+  await expect(page.locator('.dsess > .row b')).toHaveText(['Giorno 1 – Petto', 'Allenamento libero']);
+  const g1 = page.locator('.dsess').first();
+  await expect(g1.locator('.drow').nth(0)).toContainText('Completato');
+  await expect(g1.locator('.drow').nth(0)).toContainText('1ª serie: 8 rip × 80 kg');
+  await expect(g1.locator('.drow').nth(1)).toContainText('Squat bilanciere');
+  await expect(g1.locator('.drow').nth(1)).not.toContainText('Completato');
+  await expect(g1.locator('.drow').nth(2)).toContainText('Curl a martello');
+  await expect(page.locator('.cday.sel')).toHaveClass(/has/);
   const sheet = page.locator('#sheetPanel');
-  await expect(sheet).toContainText('1ª serie: 8 rip × 80 kg');
-  await expect(sheet).toContainText('Squat bilanciere');
-  await expect(sheet).toContainText('Curl a martello');
-  await sheet.locator('[data-a="closeSheet"]').click();
 
   // --- progressi ---
   await tab(page, 'progress');
@@ -173,8 +175,8 @@ test('flusso principale completo', async ({ page, dialogs }) => {
   await expect(page.locator('#toast')).toHaveText('Backup importato');
   await expect(page.locator('.daytab')).toHaveText(['Giorno 1 – Petto', 'Giorno 2', 'Libero']);
   await expect(card(page, 0)).toHaveClass(/done/);
-  await tab(page, 'history');
-  await expect(page.locator('.sess')).toHaveCount(2);
+  await tab(page, 'diary');
+  await expect(page.locator('.dsess')).toHaveCount(2);
 });
 
 test('modifica del programma e rimozione di un extra', async ({ page }) => {
@@ -224,6 +226,6 @@ test('modifica del programma e rimozione di un extra', async ({ page }) => {
   await addSet(page, 0, 10, 50);
   await card(page, 0).locator('.setline').click();
   await page.locator('[data-a="setDel"]').click();
-  await tab(page, 'history');
-  await expect(page.getByText('Nessun allenamento registrato')).toBeVisible();
+  await tab(page, 'diary');
+  await expect(page.getByText('Nessun allenamento registrato in questo giorno')).toBeVisible();
 });

@@ -5,12 +5,12 @@ import { ui, render, renderPick, actions as uiActions } from './ui.js';
 import { updTimer, unlockAudio, wake, unwake, actions as timerActions } from './timer.js';
 import { actions as trainActions } from './train.js';
 import { actions as programActions } from './program.js';
-import { actions as historyActions } from './history.js';
+import { actions as diaryActions } from './diary.js';
 import { actions as progressActions } from './progress.js';
 import { doImport, actions as settingsActions } from './settings.js';
 
 /* ============ eventi ============ */
-const A = {...uiActions, ...timerActions, ...trainActions, ...programActions, ...historyActions, ...progressActions, ...settingsActions};
+const A = {...uiActions, ...timerActions, ...trainActions, ...programActions, ...diaryActions, ...progressActions, ...settingsActions};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f)f(b.dataset,b,e)});
 document.addEventListener('pointerdown',unlockAudio,{passive:true});

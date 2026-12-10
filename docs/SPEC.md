@@ -13,9 +13,9 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v2.0)
+## 2. Stato attuale (v2.2)
 
-Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `history`, `progress`, `charts`, `settings`) e `data/exercises.js`. Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
+Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `diary`, `progress`, `charts`, `settings`) e `data/exercises.js`. Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
 
 - **programma unico** diviso in giorni, ognuno con esercizi, obiettivo (`4x6-8`), recupero (mm:ss) e nota (F1);
 - schermata Allena con barra dei giorni, tab **Libero** e **card a scorrimento** con pallini (F2). Per ora l'anteprima è l'iniziale dell'esercizio, colorata per gruppo muscolare; ⓘ apre le ultime sessioni dell'esercizio;
@@ -23,7 +23,8 @@ Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `
 - **✓ per esercizio**: salva da sola, passa alla card successiva e segnala i record (F4);
 - timer avviato dal badge del recupero; −15/+15/Salta, suono, vibrazione, notifica (F5);
 - esercizi extra aggiunti al giorno senza modificare il programma;
-- storico per sessione, con i record (1RM stimato con Epley);
+- **Diario** (F7) al posto dello Storico: calendario settimanale o mensile con i giorni allenati marcati; esercizi del giorno con badge "Completato" e record; modifica delle serie passate; aggiunta di un esercizio o di un intero giorno del programma a una data passata;
+- record (1RM stimato con Epley) ricalcolati su tutto lo storico a ogni modifica;
 - progressi: allenamenti per settimana; 1RM, carico max, volume e ripetizioni max per esercizio; elenco record;
 - impostazioni e backup JSON (l'import accetta anche i backup v1);
 - libreria di circa 45 esercizi in italiano, divisi per gruppo muscolare.
@@ -136,8 +137,8 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | Fase | Contenuto | Esito atteso |
 |---|---|---|
 | 0 ✅ | Repository GitHub, GitHub Pages, codice suddiviso in moduli, test automatico del flusso principale (Playwright, viewport Android) | App online, installata sul telefono |
-| 1 🔄 | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 (implementata, in prova sul telefono) | Allenamento in stile Wellness in cloud |
-| 2 | F7 Diario con calendario | Calendario degli esercizi svolti |
+| 1 ✅ | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 | Allenamento in stile Wellness in cloud |
+| 2 🔄 | F7 Diario con calendario (implementato, in prova sul telefono) | Calendario degli esercizi svolti |
 | 3 | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
 | 4 | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
 | 5 | Extra P3 | — |
@@ -168,5 +169,12 @@ Prese il 10/12/2026 (Fase 1):
 14. La migrazione v1 → v2 trasforma le schede in giorni con lo stesso nome; serie e ripetizioni diventano l'obiettivo (`3` + `8-10` → `3x8-10`). Le serie già spuntate di un allenamento lasciato aperto vengono salvate.
 
 15. Palette blu Soulstone Blue `#0047AB` al posto del verde lime, icone comprese (v2.1). I colori dei gruppi muscolari e il verde "completato" restano.
+
+Prese il 10/12/2026 (Fase 2):
+16. Il Diario sostituisce la tab Storico. L'eliminazione di un intero allenamento si fa dal Diario.
+17. Nel Diario compaiono anche gli esercizi con serie ma non spuntati, senza il badge "Completato".
+18. A una data passata si può aggiungere un singolo esercizio oppure tutti gli esercizi di un giorno del programma.
+19. Ciò che si aggiunge a una data passata va nell'allenamento scelto: un giorno del programma oppure Libero. Le sessioni create nel passato hanno orario 12:00.
+20. Un esercizio è record se il suo 1RM stimato supera il migliore delle sessioni **precedenti**. I record si ricalcolano su tutto lo storico a ogni modifica.
 
 Aperte: nessuna. Annotare qui le prossime.

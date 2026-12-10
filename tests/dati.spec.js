@@ -14,14 +14,9 @@ test('migrazione v1 → v2 dei dati sul telefono, senza perdite', async ({ page 
   await expect(card(page, 0).locator('.last')).toHaveText('Ultima volta: 5×100 · 5×100 · 5×100 · 5×100');
   await expect(card(page, 1).locator('.last')).toContainText('10×c.l.');
 
-  // storico e record invariati
-  await tab(page, 'history');
+  // promemoria backup nel diario; record invariati (il calendario è provato in diario.spec.js)
+  await tab(page, 'diary');
   await expect(page.locator('.banner')).toContainText('Ultimo backup: mai');
-  await expect(page.locator('h2.sec')).toHaveText(['Novembre 2026', 'Ottobre 2026']);
-  await expect(page.locator('.sess')).toHaveCount(3);
-  await page.locator('.sess', { hasText: 'Scheda B' }).click();
-  await expect(page.locator('#sheetPanel')).toContainText('10 rip × corpo libero');
-  await page.locator('#sheetPanel [data-a="closeSheet"]').click();
 
   await tab(page, 'progress');
   await expect(page.locator('.stat').first()).toContainText('3');
@@ -30,7 +25,7 @@ test('migrazione v1 → v2 dei dati sul telefono, senza perdite', async ({ page 
   await expect(page.locator('.prrow')).toHaveText([/Panca Larsen.*62,5×10.*83/, /Panca piana bilanciere.*85×6.*102/, /Squat bilanciere.*100×5.*117/]);
 
   await page.locator('header [data-a="settings"]').click();
-  await expect(page.locator('#sheetPanel')).toContainText('Ferro v2.1 · 3 allenamenti · 4 esercizi');
+  await expect(page.locator('#sheetPanel')).toContainText('Ferro v2.2 · 3 allenamenti · 4 esercizi');
 
   // dati salvati in formato v2 e copia di sicurezza dei dati v1
   const { v2, v1 } = await page.evaluate(() => ({ v2: JSON.parse(localStorage.getItem('ferro.v1')), v1: localStorage.getItem('ferro.v1.backup') }));
@@ -68,8 +63,8 @@ test('migrazione di un allenamento v1 lasciato aperto', async ({ page }) => {
   await expect(card(page, 0)).not.toHaveClass(/done/);
   await expect(card(page, 1).locator('.setline')).toHaveCount(0);
   await expect(page.locator('#timerbar')).toBeHidden();
-  await tab(page, 'history');
-  await expect(page.locator('.sess')).toHaveCount(4);
+  await tab(page, 'diary');
+  await expect(page.locator('.dsess', { hasText: 'Scheda A – Petto' })).toContainText('1ª serie: 5 rip × 90 kg');
 });
 
 test('import di un backup v1 dal menu', async ({ page, dialogs }) => {

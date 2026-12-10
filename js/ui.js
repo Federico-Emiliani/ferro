@@ -4,18 +4,18 @@ import { S, save } from './store.js';
 import { GROUPS } from '../data/exercises.js';
 import { vTrain, mountTrain } from './train.js';
 import { vProgram } from './program.js';
-import { vHistory } from './history.js';
+import { vDiary } from './diary.js';
 import { vProgress } from './progress.js';
 import { renderTimer } from './timer.js';
 
 /** Stato dell'interfaccia (non salvato). */
-export const ui = {tab:'train', day:null, card:{}, adding:null, addDraft:{reps:'',kg:''}, editDay:null, progEx:null, progMetric:'e1rm', pickCb:null, pickGroup:'', pickQ:'', installEvt:null};
-const TITLES = {train:'Allenamento',program:'Programma',history:'Storico',progress:'Progressi'};
+export const ui = {tab:'train', day:null, card:{}, adding:null, addDraft:{reps:'',kg:''}, editDay:null, diaryDate:null, diaryMonth:false, _has:new Set(), progEx:null, progMetric:'e1rm', pickCb:null, pickGroup:'', pickQ:'', installEvt:null};
+const TITLES = {train:'Allenamento',program:'Programma',diary:'Diario',progress:'Progressi'};
 
 export function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
   $('#title').textContent=ui.tab==='program'&&ui.editDay?(ui.editDay.id?'Modifica giorno':'Nuovo giorno'):TITLES[ui.tab];
-  $('#view').innerHTML={train:vTrain,program:vProgram,history:vHistory,progress:vProgress}[ui.tab]();
+  $('#view').innerHTML={train:vTrain,program:vProgram,diary:vDiary,progress:vProgress}[ui.tab]();
   if(ui.tab==='train')mountTrain();
   renderTimer();
 }

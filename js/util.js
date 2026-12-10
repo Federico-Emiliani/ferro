@@ -12,6 +12,10 @@ export const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
 export const dur = ms => {const m=Math.max(1,Math.round(ms/60000));return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
 export const clock = ms => {const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 export const dayStart = t => {const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+/** Lunedì della settimana di t (ore 0:00). */
+export const weekStart = t => {const d=new Date(dayStart(t));d.setDate(d.getDate()-(d.getDay()+6)%7);return d.getTime()};
+/** Sposta una data di n giorni restando a mezzanotte anche al cambio dell'ora legale. */
+export const addDays = (t,n) => {const d=new Date(dayStart(t));d.setDate(d.getDate()+n);return d.getTime()};
 export const rel = t => {const n=Math.round((dayStart(Date.now())-dayStart(t))/DAY);return n<=0?'oggi':n===1?'ieri':n+' giorni fa'};
 export function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
 /** Secondi → "mm:ss" (es. 120 → "02:00"). */

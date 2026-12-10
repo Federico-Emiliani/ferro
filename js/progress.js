@@ -1,10 +1,9 @@
 // Schermata "Progressi": statistiche, frequenza settimanale, andamento per esercizio, record.
-import { DAY, esc, fmt, fmtInt, e1rm, dF, dayStart } from './util.js';
+import { DAY, esc, fmt, fmtInt, e1rm, dF, weekStart } from './util.js';
 import { exName, vol, logged } from './store.js';
 import { ui, render } from './ui.js';
 import { lineChart, barChart } from './charts.js';
 
-const weekStart=t=>{const d=new Date(dayStart(t));const wd=(d.getDay()+6)%7;return d.getTime()-wd*DAY};
 export function vProgress(){
   const SS=logged();
   if(!SS.length)return `<div class="empty"><div class="big">📈</div><p>I grafici compaiono dopo il primo allenamento completato.</p></div>`;

@@ -1,7 +1,7 @@
 // Schermata "Allena": barra dei giorni, card degli esercizi a scorrimento orizzontale,
 // serie registrate con "+", spunta per esercizio completato, timer dal badge del recupero.
-import { $, esc, uid, num, fmt, e1rm, dF, mmss, toast } from './util.js';
-import { S, FREE, save, exObj, exName, dayById, setCount, todaySession, prevSets, bestE1, logged } from './store.js';
+import { $, esc, uid, num, fmt, dF, mmss, toast } from './util.js';
+import { S, FREE, save, exObj, exName, dayById, setCount, todaySession, prevSets, recomputePRs, logged } from './store.js';
 import { ui, render, openSheet, closeSheet, openPicker } from './ui.js';
 import { startTimer } from './timer.js';
 
@@ -46,10 +46,6 @@ function prefill(c){
   const s=todaySession(ui.day,false),n=c.entry?c.entry.sets.length:0;
   const q=prevSets(c.exId,s&&s.id)[n]||(n?c.entry.sets[n-1]:null);
   return q?{reps:q.reps==null?'':String(q.reps),kg:fmt(q.kg)}:{reps:'',kg:''};
-}
-function refreshPRs(s,e){
-  const n=Math.max(0,...e.sets.map(x=>e1rm(x.kg,x.reps))),b=bestE1(e.exId,s.id),pr=e.done&&b>0&&n>b+1e-9;
-  s.prs=s.prs.filter(id=>id!==e.exId);if(pr)s.prs.push(e.exId);return pr;
 }
 
 export function vTrain(){
@@ -105,15 +101,15 @@ function addSave(c){
   const reps=num(ui.addDraft.reps),kg=num(ui.addDraft.kg);
   if(reps==null){toast('Inserisci le ripetizioni');return}
   const e=entryFor(c),s=todaySession(ui.day,true),now=Date.now();
-  e.sets.push({kg,reps,t:now});s.end=Math.max(s.end,now);if(e.done)refreshPRs(s,e);
+  e.sets.push({kg,reps,t:now});s.end=Math.max(s.end,now);recomputePRs();
   ui.adding=null;save();render();
 }
 function toggleDone(c){
   if(!c.entry||!c.entry.sets.length){toast('Aggiungi almeno una serie');return}
   const e=c.entry,s=todaySession(ui.day,false);
-  if(e.done){e.done=false;delete e.doneAt;refreshPRs(s,e);save();render();return}
-  e.done=true;e.doneAt=Date.now();
-  toast(refreshPRs(s,e)?'🏆 Nuovo record!':'Esercizio completato ✓');
+  if(e.done){e.done=false;delete e.doneAt;recomputePRs();save();render();return}
+  e.done=true;e.doneAt=Date.now();recomputePRs();
+  toast(s.prs.includes(e.exId)?'🏆 Nuovo record!':'Esercizio completato ✓');
   save();render();
   // passa da solo al prossimo esercizio non completato
   const cards=cardsFor(ui.day),cur=cards.findIndex(x=>x.key===c.key),next=cards.findIndex((x,k)=>k>cur&&!(x.entry&&x.entry.done));
@@ -150,11 +146,11 @@ export const actions = {
     <button class="btn wide acc" data-a="setSave" data-k="${esc(c.key)}" data-j="${j}">Salva</button><button class="btn wide danger" data-a="setDel" data-k="${esc(c.key)}" data-j="${j}">Elimina serie</button>`)},
   setSave:d=>{const c=findCard(d.k);if(!c||!c.entry)return;const x=c.entry.sets[+d.j],reps=num($('#esReps').value);
     if(reps==null){toast('Inserisci le ripetizioni');return}
-    x.reps=reps;x.kg=num($('#esKg').value);if(c.entry.done)refreshPRs(todaySession(ui.day,false),c.entry);save();closeSheet();render()},
-  setDel:d=>{const c=findCard(d.k);if(!c||!c.entry)return;const e=c.entry,s=todaySession(ui.day,false);
-    e.sets.splice(+d.j,1);if(!e.sets.length&&e.done){e.done=false;delete e.doneAt}refreshPRs(s,e);tidy();save();closeSheet();render()},
+    x.reps=reps;x.kg=num($('#esKg').value);recomputePRs();save();closeSheet();render()},
+  setDel:d=>{const c=findCard(d.k);if(!c||!c.entry)return;const e=c.entry;
+    e.sets.splice(+d.j,1);if(!e.sets.length&&e.done){e.done=false;delete e.doneAt}tidy();recomputePRs();save();closeSheet();render()},
   extraAdd:()=>openPicker(id=>{const s=todaySession(ui.day,true);s.entries.push({id:uid(),exId:id,extra:true,sets:[],done:false});
     ui.card[ui.day]=cardsFor(ui.day).length-1;save();render()},ui.day===FREE?'Aggiungi esercizio':'Esercizio extra'),
   extraDel:d=>{const c=findCard(d.k);if(!c||!c.entry)return;if(c.entry.sets.length&&!confirm('Rimuovere l\'esercizio e le serie di oggi?'))return;
-    const s=todaySession(ui.day,false);s.entries=s.entries.filter(e=>e!==c.entry);s.prs=s.prs.filter(id=>s.entries.some(e=>e.exId===id));tidy();save();closeSheet();render()}
+    const s=todaySession(ui.day,false);s.entries=s.entries.filter(e=>e!==c.entry);tidy();recomputePRs();save();closeSheet();render()}
 };

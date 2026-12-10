@@ -11,7 +11,7 @@
 import { uid, toast, e1rm, num, dayStart } from './util.js';
 import { DEF } from '../data/exercises.js';
 
-export const KEY = 'ferro.v1', BACKUP_V1_KEY = 'ferro.v1.backup', SCHEMA = 2, VERSION = '2.1';
+export const KEY = 'ferro.v1', BACKUP_V1_KEY = 'ferro.v1.backup', SCHEMA = 2, VERSION = '2.2';
 export const FREE = 'free'; // chiave UI della tab "Libero"
 export const DEF_SETTINGS = {rest:90,sound:true,vibrate:true,wake:true,notify:false,lastExport:0};
 export const fresh = () => ({v:SCHEMA,exercises:DEF.map(([name,group])=>({id:uid(),name,group})),program:{days:[]},sessions:[],timer:null,settings:{...DEF_SETTINGS}});
@@ -76,15 +76,28 @@ export const vol = s => s.entries.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+(x.kg||
 /** Sessioni con almeno una serie, con i soli esercizi che hanno serie (per storico e progressi). */
 export const logged = () => S.sessions.filter(s=>setCount(s)>0).map(s=>({...s,entries:s.entries.filter(e=>e.sets.length)}));
 
-/** Sessione di oggi per un giorno del programma (o FREE). Con create=true la crea se manca. */
-export function todaySession(key,create){
-  const dayId=key===FREE?null:key;
-  let s=S.sessions.find(x=>(x.dayId??null)===dayId&&isToday(x.start));
-  if(!s&&create){const now=Date.now();
-    s={id:uid(),dayId,name:dayId?(dayById(dayId)||{name:'Allenamento'}).name:'Allenamento libero',start:now,end:now,entries:[],prs:[]};
-    S.sessions.push(s)}
+/** Sessione di una data (timestamp qualsiasi di quel giorno) per un giorno del programma o FREE.
+ *  Con create=true la crea se manca: oggi con l'ora attuale, nei giorni passati alle 12:00. */
+export function sessionOn(t,key,create){
+  const dayId=key===FREE?null:key,d0=dayStart(t);
+  let s=S.sessions.find(x=>(x.dayId??null)===dayId&&dayStart(x.start)===d0);
+  if(!s&&create){const now=Date.now(),start=d0===dayStart(now)?now:d0+12*3600e3;
+    s={id:uid(),dayId,name:dayId?(dayById(dayId)||{name:'Allenamento'}).name:'Allenamento libero',start,end:start,entries:[],prs:[]};
+    S.sessions.push(s);S.sessions.sort((a,b)=>a.start-b.start)}
   return s;
 }
-/** Serie dell'ultima sessione (esclusa excludeId) in cui l'esercizio ha serie. */
-export function prevSets(exId,excludeId){for(let k=S.sessions.length-1;k>=0;k--){const s=S.sessions[k];if(s.id===excludeId)continue;const e=s.entries.find(e=>e.exId===exId&&e.sets.length);if(e)return e.sets}return[]}
-export function bestE1(exId,excludeId){let b=0;S.sessions.forEach(s=>{if(s.id!==excludeId)s.entries.forEach(e=>{if(e.exId===exId)e.sets.forEach(x=>{b=Math.max(b,e1rm(x.kg,x.reps))})})});return b}
+/** Sessione di oggi per un giorno del programma (o FREE). */
+export const todaySession = (key,create) => sessionOn(Date.now(),key,create);
+/** Sessioni (anche senza serie) di una data. */
+export const sessionsOn = t => S.sessions.filter(s=>dayStart(s.start)===dayStart(t));
+/** Serie dell'ultima sessione precedente a 'before' (esclusa excludeId) in cui l'esercizio ha serie. */
+export function prevSets(exId,excludeId,before=Infinity){for(let k=S.sessions.length-1;k>=0;k--){const s=S.sessions[k];if(s.id===excludeId||s.start>=before)continue;const e=s.entries.find(e=>e.exId===exId&&e.sets.length);if(e)return e.sets}return[]}
+/** Ricalcola i record di tutte le sessioni in ordine cronologico: un esercizio completato è record
+ *  se il suo 1RM stimato supera il migliore delle sessioni precedenti. */
+export function recomputePRs(){
+  const best={},top=e=>Math.max(0,...e.sets.map(x=>e1rm(x.kg,x.reps)));
+  S.sessions.forEach(s=>{
+    s.prs=[...new Set(s.entries.filter(e=>{const b=best[e.exId]||0;return e.done&&b>0&&top(e)>b+1e-9}).map(e=>e.exId))];
+    s.entries.forEach(e=>{best[e.exId]=Math.max(best[e.exId]||0,top(e))});
+  });
+}

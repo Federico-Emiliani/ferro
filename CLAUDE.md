@@ -25,7 +25,7 @@ Le specifiche complete, le priorità e il piano a fasi sono in **`docs/SPEC.md`*
 
 ## Struttura attuale
 - `index.html`: solo markup. Carica `css/app.css` e `js/main.js` (`<script type="module">`).
-- `js/`: `main` (eventi, azioni `data-a`, avvio), `util`, `store` (stato `S`, `load`/`save`, `setState`), `ui` (stato UI `ui.*`, `render`, pannello, selettore esercizi), `train` (giorni, card, serie, spunta), `timer`, `program` (giorni del programma), `history`, `progress`, `charts`, `settings` (impostazioni e backup).
+- `js/`: `main` (eventi, azioni `data-a`, avvio), `util`, `store` (stato `S`, `load`/`save`, `setState`), `ui` (stato UI `ui.*`, `render`, pannello, selettore esercizi), `train` (giorni, card, serie, spunta), `timer`, `program` (giorni del programma), `diary` (calendario e giorni passati), `progress`, `charts`, `settings` (impostazioni e backup).
 - Ogni modulo di schermata esporta `actions`. `main.js` le unisce: un pulsante con `data-a="nome"` chiama `actions.nome`.
 - `data/exercises.js`: libreria esercizi predefinita.
 - `sw.js`: service worker (cache + aggiornamento in background). `manifest.webmanifest`, `icons/`: installazione PWA.
@@ -36,6 +36,7 @@ Le specifiche complete, le priorità e il piano a fasi sono in **`docs/SPEC.md`*
 - Test end-to-end: `npm test`. Usano Playwright su viewport Android (Pixel 7) e avviano da soli il server sulla porta 8123. Prima installazione: `npm install`, poi `npx playwright install chromium`.
 - `tests/flusso.spec.js`: crea programma → card → serie con + → timer dal badge → spunta → extra e Libero → storico → progressi → export/cancella/import backup; modifica del programma.
 - `tests/dati.spec.js`: migrazione v1 → v2 (`tests/fixtures/backup-v1.json`), anche di un allenamento lasciato aperto e da import; scadenza del timer; funzionamento offline.
+- `tests/diario.spec.js`: calendario, modifica dei giorni passati e ricalcolo dei record, recupero di allenamenti (orologio fissato al 10/12/2026).
 - `tests/sw.spec.js`: fallisce se un file statico manca in `ASSETS`.
 - Ogni test fallisce se in console compaiono errori.
 - Prima di ogni commit: test verdi.
