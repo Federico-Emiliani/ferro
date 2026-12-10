@@ -1,7 +1,7 @@
 # Ferro – Specifiche funzionali
 
 Documento di riferimento per lo sviluppo. Aggiornarlo quando si decide o si cambia qualcosa.
-Ultimo aggiornamento: 9 dicembre 2026.
+Ultimo aggiornamento: 10 dicembre 2026.
 
 ## 1. Obiettivo e contesto
 
@@ -152,5 +152,7 @@ Prese il 2/12/2026:
 Prese il 9/12/2026 (Fase 0):
 6. Versione mostrata nelle impostazioni: v1.1. Cache del service worker `ferro-v2`.
 7. Test con Playwright (Chromium, profilo Pixel 7) e un server statico in Node (`tests/server.mjs`), perché sul PC non c'è Python.
+
+Esito Fase 0 (10/12/2026): v1.1 pubblicata e provata sul telefono. Dati conservati, aggiornamento arrivato, funziona offline. Attivata la 2FA sull'account GitHub.
 
 Aperte: nessuna. Annotare qui le prossime.
