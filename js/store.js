@@ -11,7 +11,7 @@
 import { uid, toast, e1rm, num, dayStart } from './util.js';
 import { DEF } from '../data/exercises.js';
 
-export const KEY = 'ferro.v1', BACKUP_V1_KEY = 'ferro.v1.backup', SCHEMA = 2, VERSION = '2.0';
+export const KEY = 'ferro.v1', BACKUP_V1_KEY = 'ferro.v1.backup', SCHEMA = 2, VERSION = '2.1';
 export const FREE = 'free'; // chiave UI della tab "Libero"
 export const DEF_SETTINGS = {rest:90,sound:true,vibrate:true,wake:true,notify:false,lastExport:0};
 export const fresh = () => ({v:SCHEMA,exercises:DEF.map(([name,group])=>({id:uid(),name,group})),program:{days:[]},sessions:[],timer:null,settings:{...DEF_SETTINGS}});

@@ -9,7 +9,7 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 
 - **Tipo**: PWA installabile da Chrome, funziona offline, senza backend.
 - **Dati**: solo sul telefono, con export/import JSON come backup.
-- **Lingua**: italiano. **Tema**: scuro.
+- **Lingua**: italiano. **Tema**: scuro, palette blu basata sul Soulstone Blue `#0047AB` (riempimenti con testo bianco) e la sua versione chiara `#70A9FF` (testi e icone).
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
@@ -166,5 +166,7 @@ Prese il 10/12/2026 (Fase 1):
 12. Lo schermo resta acceso **solo mentre il timer di recupero è attivo**.
 13. L'allenamento libero resta, come ultima tab **"Libero"** nella barra dei giorni.
 14. La migrazione v1 → v2 trasforma le schede in giorni con lo stesso nome; serie e ripetizioni diventano l'obiettivo (`3` + `8-10` → `3x8-10`). Le serie già spuntate di un allenamento lasciato aperto vengono salvate.
+
+15. Palette blu Soulstone Blue `#0047AB` al posto del verde lime, icone comprese (v2.1). I colori dei gruppi muscolari e il verde "completato" restano.
 
 Aperte: nessuna. Annotare qui le prossime.
