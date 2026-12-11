@@ -25,7 +25,7 @@ test('migrazione v1 → v2 dei dati sul telefono, senza perdite', async ({ page 
   await expect(page.locator('.prrow')).toHaveText([/Panca Larsen.*62,5×10.*83/, /Panca piana bilanciere.*85×6.*102/, /Squat bilanciere.*100×5.*117/]);
 
   await page.locator('header [data-a="settings"]').click();
-  await expect(page.locator('#sheetPanel')).toContainText('Ferro v3.1 · 3 allenamenti · 141 esercizi');
+  await expect(page.locator('#sheetPanel')).toContainText('Ferro v4.0 · 3 allenamenti · 141 esercizi');
 
   // dati salvati in formato v2 e copia di sicurezza dei dati v1
   const { v2, v1 } = await page.evaluate(() => ({ v2: JSON.parse(localStorage.getItem('ferro.v1')), v1: localStorage.getItem('ferro.v1.backup') }));
@@ -107,6 +107,9 @@ test.describe('offline', () => {
     await page.reload();
     await expect(page.locator('#title')).toHaveText('Allenamento');
     await expect(page.locator('.xcard')).toHaveCount(2);
+    // immagini: quella della card e una mai aperta, già salvate dal service worker
+    await expect.poll(() => card(page, 0).locator('.thumb img').evaluate(i => i.complete && i.naturalWidth)).toBe(512);
+    expect(await page.evaluate(async () => (await fetch('img/ex/deadlift-3.png')).ok)).toBe(true);
     await tab(page, 'progress');
     await expect(page.locator('.prrow')).toHaveCount(3);
     await context.setOffline(false);

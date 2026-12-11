@@ -16,7 +16,7 @@ import { uid, toast, e1rm, num, dayStart } from './util.js';
 import { LIBRARY, LIB, MUSCLES, slugify } from '../data/exercises.js';
 import { INFO } from '../data/exercise-info.js';
 
-export const KEY = 'ferro.v1', SCHEMA = 3, VERSION = '3.1';
+export const KEY = 'ferro.v1', SCHEMA = 3, VERSION = '4.0';
 /** Copia dei dati grezzi presa prima di migrare dalla versione v (ferro.v1.backup, ferro.v2.backup…). */
 export const backupKey = v => `ferro.v${v}.backup`;
 export const FREE = 'free'; // chiave UI della tab "Libero"

@@ -7,7 +7,8 @@ import { actions as trainActions } from './train.js';
 import { actions as programActions } from './program.js';
 import { actions as diaryActions } from './diary.js';
 import { actions as progressActions } from './progress.js';
-import { actions as exerciseActions } from './exercise.js';
+import { photoPicked, actions as exerciseActions } from './exercise.js';
+import { loadPhotos } from './photos.js';
 import { doImport, actions as settingsActions } from './settings.js';
 
 /* ============ eventi ============ */
@@ -24,6 +25,7 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;
   if(t.id==='impf'){if(t.files[0])doImport(t.files[0]);t.value='';return}
+  if(t.dataset.photo){photoPicked(+t.dataset.photo,t.files[0]);return}
   if(!c)return;
   if(c==='progEx'){ui.progEx=t.value;render();return}
   if(c==='rest'){S.settings.rest=+t.value;save();return}
@@ -38,5 +40,6 @@ setInterval(updTimer,250);
 
 /* ============ avvio ============ */
 load();render();wake();
+loadPhotos().then(n=>{if(n)render()});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});

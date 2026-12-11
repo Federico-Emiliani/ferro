@@ -15,3 +15,11 @@ test('ASSETS in sw.js contiene tutti i file statici', () => {
   const missing = files.filter(f => !sw.includes(`'./${f}'`));
   expect(missing, 'file da aggiungere ad ASSETS (e ricordarsi di incrementare CACHE)').toEqual([]);
 });
+
+test('le immagini degli esercizi sono tutte nella lista per l\'uso offline, e viceversa', () => {
+  const src = readFileSync(join(ROOT, 'data/images.js'), 'utf8');
+  const listed = JSON.parse(src.match(/self\.FERRO_IMG_FILES = (\[[\s\S]*?\]);/)[1]);
+  const files = list('img/ex').filter(f => f.endsWith('.png'));
+  expect(files.filter(f => !listed.includes(f)), 'immagini non elencate in data/images.js').toEqual([]);
+  expect(listed.filter(f => !files.includes(f)), 'immagini elencate ma mancanti').toEqual([]);
+});

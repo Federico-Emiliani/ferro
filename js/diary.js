@@ -4,6 +4,7 @@ import { DAY, $, esc, uid, num, fmt, dF, cap, rel, dayStart, weekStart, addDays,
 import { S, FREE, save, exObj, exName, dayById, sessionOn, sessionsOn, prevSets, recomputePRs, logged } from './store.js';
 import { ui, render, openSheet, closeSheet, openPicker } from './ui.js';
 import { GROUP_COLORS } from './train.js';
+import { thumbIn } from './exercise.js';
 
 const WD = ['L','M','M','G','V','S','D'];
 const setTxt = x => `${x.reps} rip × ${x.kg!=null?fmt(x.kg)+' kg':'corpo libero'}`;
@@ -39,7 +40,7 @@ function calendar(){
 function backupBanner(){const st=S.settings;if(logged().length<3||Date.now()-st.lastExport<30*DAY)return'';
   return `<div class="banner"><span class="grow">Ultimo backup: <b>${st.lastExport?rel(st.lastExport):'mai'}</b>. I dati sono solo su questo telefono.</span><button class="btn sm acc" data-a="export">Esporta</button></div>`}
 function thumb(exId){const ex=exObj(exId)||{name:exName(exId),group:'Altro'};
-  return `<span class="thumb sm" style="--g:${GROUP_COLORS[ex.group]||GROUP_COLORS.Altro}">${esc(ex.name.charAt(0))}</span>`}
+  return `<span class="thumb sm" style="--g:${GROUP_COLORS[ex.group]||GROUP_COLORS.Altro}">${thumbIn(ex)}</span>`}
 export function vDiary(){
   const t=sel(),ss=sessionsOn(t).filter(s=>s.entries.length);
   let h=backupBanner()+calendar();

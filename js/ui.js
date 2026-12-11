@@ -1,6 +1,7 @@
 // Stato dell'interfaccia, render delle schermate, pannello a scomparsa e selettore esercizi.
 import { $, esc, uid, toast } from './util.js';
 import { S, save, allExercises, ensureEx, muscleNames } from './store.js';
+import { exImages } from './exercise.js';
 import { GROUPS } from '../data/exercises.js';
 import { vTrain, mountTrain } from './train.js';
 import { vProgram } from './program.js';
@@ -36,7 +37,7 @@ const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 const hay = x => norm([x.name,x.equip,...muscleNames(x,'p'),...muscleNames(x,'s')].join(' '));
 export function renderPick(){const words=norm(ui.pickQ).split(/\s+/).filter(Boolean);
   const list=allExercises().filter(x=>{if(ui.pickGroup&&x.group!==ui.pickGroup)return false;const h=hay(x);return words.every(w=>h.includes(w))}).sort((a,b)=>a.name.localeCompare(b.name,'it'));
-  $('#plist').innerHTML=list.length?list.map(x=>`<button class="pitem" data-a="pick" data-id="${x.id}"><span><span class="pn">${esc(x.name)}</span><span class="mut sm">${esc([x.equip,muscleNames(x,'p').join(', ')].filter(Boolean).join(' · '))}</span></span><span class="mut sm">${esc(x.group)}</span></button>`).join(''):`<p class="mut" style="padding:8px">Nessun esercizio trovato. Puoi crearlo qui sotto.</p>`}
+  $('#plist').innerHTML=list.length?list.map(x=>`<button class="pitem" data-a="pick" data-id="${x.id}"><span class="pthumb">${exImages(x)[0]?`<img src="${exImages(x)[0]}" alt="" loading="lazy">`:''}</span><span class="grow"><span class="pn">${esc(x.name)}</span><span class="mut sm">${esc([x.equip,muscleNames(x,'p').join(', ')].filter(Boolean).join(' · '))}</span></span><span class="mut sm">${esc(x.group)}</span></button>`).join(''):`<p class="mut" style="padding:8px">Nessun esercizio trovato. Puoi crearlo qui sotto.</p>`}
 function pick(id){const cb=ui.pickCb;id=ensureEx(id);save();closeSheet();if(cb)cb(id)}
 
 export const actions = {

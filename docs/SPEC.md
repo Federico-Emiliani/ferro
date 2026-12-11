@@ -13,7 +13,7 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v3.1)
+## 2. Stato attuale (v4.0)
 
 Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `diary`, `exercise`, `progress`, `charts`, `settings`), `data/exercises.js` (libreria) e `data/exercise-info.js` (istruzioni). Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
 
@@ -30,6 +30,8 @@ Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `
 - **libreria di 140 esercizi** in italiano con gruppo, attrezzo e muscoli principali/secondari/accessori; il selettore cerca per nome, muscolo e attrezzo;
 - **scheda esercizio** (F6), da ⓘ nella card, dal Diario e da Progressi: schema muscolare fronte/retro, istruzioni in sei sezioni (scritte per 34 esercizi), storico con record, grafico del 1RM e sessioni;
 - **esercizi personali** modificabili: nome, gruppo, attrezzo, muscoli (toccandoli sullo schema o nell'elenco) e testi; si possono eliminare (vengono tolti anche dal programma e dal diario, con conferma).
+- **immagini delle posizioni iniziale e finale** (F6, Fase 4) per 124 esercizi su 140, nella sezione "Esecuzione" della scheda, ingrandibili con un tocco; anteprima dell'esercizio nelle card, nel Diario e nel selettore; schermata "Crediti e licenze" nelle impostazioni;
+- **foto personali** (inizio e fine) per gli esercizi creati dall'utente, salvate in IndexedDB e incluse nel backup.
 
 I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 3). Le migrazioni v1 → v2 → v3 sono automatiche. Prima di migrare, l'app salva i dati originali in `ferro.v<versione>.backup` (`ferro.v1.backup`, `ferro.v2.backup`). Dalla v3 gli esercizi della libreria sono collegati per codice fisso (slug): gli aggiornamenti della libreria arrivano anche agli esercizi già usati. **Le versioni nuove devono migrare i dati senza perderli.**
 
@@ -115,7 +117,7 @@ Restano i grafici attuali. Lo storico per esercizio (F6.3) riusa gli stessi comp
 
 | Contenuto | Fonte | Licenza e obblighi |
 |---|---|---|
-| **Immagini degli esercizi** | **Workout Guide** di Bryl Lim, github.com/bryllim/workout-guide (pacchetto npm `@bryllim/workout-guide`): 302 esercizi, 3 fotogrammi coerenti ciascuno, SVG 512×512 a sfondo trasparente | **CC BY-SA 4.0**: citare l'autore (Bryl Lim, ed Everkinetic per le pose originali) in `docs/CREDITS.md` e in una schermata "Crediti" dell'app. Le immagini modificate (es. ricolorate per il tema scuro) restano CC BY-SA 4.0. Testo di attribuzione esatto da prendere da `ATTRIBUTION.md` / `LICENSES.md` del progetto |
+| **Immagini degli esercizi** | **Workout Guide** di Bryl Lim, github.com/bryllim/workout-guide (pacchetto npm `@bryllim/workout-guide`): 302 esercizi, 3 fotogrammi ciascuno; nel pacchetto npm 1.0.0 sono **PNG** 512×512 a tratto bianco su sfondo trasparente (adatti al tema scuro senza modifiche) | **CC BY-SA 4.0**: citare l'autore (Bryl Lim, ed Everkinetic per le pose originali) in `docs/CREDITS.md` e in una schermata "Crediti" dell'app. Le immagini modificate (es. ricolorate per il tema scuro) restano CC BY-SA 4.0. Testo di attribuzione esatto da prendere da `ATTRIBUTION.md` / `LICENSES.md` del progetto |
 | Immagini alternative o aggiuntive | Everkinetic, github.com/everkinetic/data (CC BY-SA 4.0); wger.de (licenza indicata per ogni immagine, quasi sempre CC BY-SA) | Stessi obblighi di attribuzione |
 | Elenco esercizi, muscoli principali e secondari, istruzioni | **Scelta della Fase 3: dati scritti per Ferro** (decisione 21). Alternativa non usata: **free-exercise-db** (github.com/yuhonas/free-exercise-db), circa 870 esercizi | Dati in pubblico dominio (Unlicense). **Le sue immagini NON vanno usate**: il curatore ne dichiara origine e licenza sconosciute |
 | Schema muscolare | SVG del corpo (fronte/retro) disegnato per l'app, con le zone colorabili per ruolo | Nessun vincolo |
@@ -142,7 +144,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | 1 ✅ | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 | Allenamento in stile Wellness in cloud |
 | 2 ✅ | F7 Diario con calendario | Calendario degli esercizi svolti |
 | 3 ✅ | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
-| 4 | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
+| 4 🔄 | Immagini degli esercizi (fonte decisa in §4) (implementata, in prova sul telefono) | Anteprime nelle card e nel diario |
 | 5 | Extra P3 | — |
 
 Ogni fase si chiude con: test superati, deploy, prova sul telefono, aggiornamento di questo documento.
@@ -191,5 +193,12 @@ Prese l'11/12/2026 dopo la prova della Fase 3 (v3.1):
 27. Gli esercizi personali si possono eliminare. La conferma dice da quanti giorni del programma vengono tolti e quante serie del diario vengono cancellate; le sessioni rimaste vuote spariscono.
 28. Schema muscolare ridisegnato con contorni più anatomici (addominali a blocchi, deltoidi divisi, polpacci a due capi).
 29. Federico chiede le immagini delle posizioni iniziale e finale per ogni esercizio: è la Fase 4.
+
+Prese l'11/12/2026 (Fase 4):
+30. Immagini da Workout Guide 1.0.0 (Bryl Lim, CC BY-SA 4.0), copiate **senza modifiche** in `img/ex/` con `tools/import-images.mjs` e l'abbinamento `tools/images-map.json`, controllato a vista. 124 esercizi su 140 hanno le immagini; gli altri 16 non hanno un equivalente nel pacchetto.
+31. Il pacchetto non dice quale fotogramma sia l'inizio: il fotogramma 1 è di solito la massima contrazione, il 3 la posizione opposta. Per ogni esercizio si è scelto quale mostrare come "Inizio" (elenco START1 nello script). Il fotogramma 2, di stile diverso, non si usa. Gli isometrici (plank, plank laterale, hollow hold, farmer walk) mostrano una sola posizione.
+32. Mostrate affiancate e ferme, con un tocco per ingrandirle.
+33. Le immagini (circa 6 MB) sono salvate tutte per l'uso offline, in una cache separata (`ferro-img-v1`) che non si riscarica a ogni rilascio.
+34. Foto degli esercizi personali: ridotte a 900 px, JPEG, in IndexedDB (database `ferro`, archivio `photos`); nel backup come campo `photos`. Lo schema di `S` non cambia (resta v3).
 
 Aperte: nessuna. Annotare qui le prossime.

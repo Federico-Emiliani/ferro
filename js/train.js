@@ -2,7 +2,7 @@
 // serie registrate con "+", spunta per esercizio completato, timer dal badge del recupero.
 import { $, esc, uid, num, fmt, mmss, toast } from './util.js';
 import { S, FREE, save, exObj, exName, dayById, setCount, todaySession, prevSets, recomputePRs, muscleNames } from './store.js';
-import { openExercise } from './exercise.js';
+import { openExercise, thumbIn } from './exercise.js';
 import { ui, render, openSheet, closeSheet, openPicker } from './ui.js';
 import { startTimer } from './timer.js';
 
@@ -70,7 +70,7 @@ function card(c,i,n){
   const s=todaySession(ui.day,false),prev=prevSets(c.exId,s&&s.id);
   const k=esc(c.key);
   let h=`<article class="xcard${done?' done':''}" data-k="${k}">
-  <div class="xhead"><button class="thumb" data-a="info" data-k="${k}" style="--g:${GROUP_COLORS[ex.group]||GROUP_COLORS.Altro}" aria-label="Dettaglio esercizio">${esc(ex.name.charAt(0))}</button>
+  <div class="xhead"><button class="thumb" data-a="info" data-k="${k}" style="--g:${GROUP_COLORS[ex.group]||GROUP_COLORS.Altro}" aria-label="Dettaglio esercizio">${thumbIn(ex)}</button>
    <div class="grow"><div class="mut sm">${i+1} di ${n}${c.extra?' · extra':''}</div><b class="xname">${i+1}. ${esc(ex.name)}</b><div class="mut sm">${esc([ex.group,...muscleNames(ex,'p')].join(' · '))}</div></div>
    <button class="tick${done?' on':''}" data-a="done" data-k="${k}" aria-label="${done?'Togli la spunta':'Esercizio completato'}">✓</button></div>
   <div class="badges">${c.target?`<span class="pill">🎯 ${esc(c.target)}</span>`:''}<button class="pill acc" data-a="rest" data-k="${k}" aria-label="Avvia il recupero">⏱ ${mmss(c.rest)}</button><button class="pill info" data-a="info" data-k="${k}" aria-label="Dettaglio">ⓘ</button></div>`;
