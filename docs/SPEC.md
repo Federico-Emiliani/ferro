@@ -146,7 +146,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | 2 ✅ | F7 Diario con calendario | Calendario degli esercizi svolti |
 | 3 ✅ | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
 | 4 ✅ | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
-| 5 🔄 | Extra P3: solo il superset (implementato, in prova sul telefono) | Superset nel programma e nell'allenamento |
+| 5 ✅ | Extra P3: solo il superset | Superset nel programma e nell'allenamento |
 
 Ogni fase si chiude con: test superati, deploy, prova sul telefono, aggiornamento di questo documento.
 
