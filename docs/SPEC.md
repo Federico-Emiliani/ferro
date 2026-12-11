@@ -144,7 +144,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | 1 ✅ | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 | Allenamento in stile Wellness in cloud |
 | 2 ✅ | F7 Diario con calendario | Calendario degli esercizi svolti |
 | 3 ✅ | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
-| 4 🔄 | Immagini degli esercizi (fonte decisa in §4) (implementata, in prova sul telefono) | Anteprime nelle card e nel diario |
+| 4 ✅ | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
 | 5 | Extra P3 | — |
 
 Ogni fase si chiude con: test superati, deploy, prova sul telefono, aggiornamento di questo documento.
