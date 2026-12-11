@@ -170,8 +170,9 @@ details.newex .inp,details.newex .btn{margin-top:8px}
 .body2 figure{margin:0;text-align:center}
 .body2 figcaption{font-size:12px;color:var(--mut)}
 .body{width:100%;max-height:300px}
-.body .sil>*{fill:#1d2944}
-.body .mz{fill:#2c3a5c;stroke:#0a1020;stroke-width:.6}
+.body .out *{fill:#1f2b48;stroke:#41527a;stroke-width:1.4;stroke-linejoin:round}
+.body .sil>*{fill:#1f2b48}
+.body .mz{fill:#2b3b60;stroke:#141d33;stroke-width:.5;stroke-linejoin:round}
 .body .mz.p,.mchip.p{fill:#ff6b5a}.body .mz.s,.mchip.s{fill:#ffa24d}.body .mz.a,.mchip.a{fill:#f2d47a}
 .body .mz[data-a]{cursor:pointer}
 .mleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;margin:4px 0}

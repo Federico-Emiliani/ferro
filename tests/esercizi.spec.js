@@ -95,3 +95,22 @@ test('esercizio personale: muscoli dallo schema e testi', async ({ page }) => {
   await sheet.locator('[data-a="closeSheet"]').click();
   await expect(card(page, 1)).toContainText('Altro · Glutei');
 });
+
+test('eliminazione di un esercizio personale, anche dal programma e dal diario', async ({ page, dialogs }) => {
+  // una serie di oggi sull'esercizio personale
+  await card(page, 1).locator('[data-a="addOpen"]').click();
+  await card(page, 1).locator('[data-add="reps"]').fill('12');
+  await card(page, 1).locator('[data-a="addSave"]').click();
+  await card(page, 1).locator('.badges [data-a="info"]').click();
+  await page.locator('#sheetPanel [data-a="exDel"]').click();
+  expect(dialogs.at(-1)).toBe('Eliminare definitivamente "Mio esercizio"?\nVerrà tolto da 1 giorno del programma.\nVerrà cancellata 1 serie registrata nel diario.');
+  await expect(page.locator('#toast')).toHaveText('Esercizio eliminato');
+  await expect(page.locator('.xcard')).toHaveCount(1);
+  const d = await page.evaluate(() => JSON.parse(localStorage.getItem('ferro.v1')));
+  expect(d.exercises.map(x => x.id)).toEqual(['x1', 'x2']);
+  expect(d.program.days[0].items.map(i => i.exId)).toEqual(['x1']);
+  expect(d.sessions).toHaveLength(2); // la sessione di oggi conteneva solo l'esercizio eliminato
+  // gli esercizi della libreria non hanno il pulsante
+  await card(page, 0).locator('.badges [data-a="info"]').click();
+  await expect(page.locator('#sheetPanel [data-a="exDel"]')).toHaveCount(0);
+});
