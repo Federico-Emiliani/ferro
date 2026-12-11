@@ -186,3 +186,39 @@ test('foto degli esercizi personali: salvate sul telefono e nel backup', async (
   await expect(sheet.locator('input[data-photo="0"]')).toHaveCount(1);
   expect(dialogs.at(-1)).toBe('Eliminare la foto?');
 });
+
+test('foto per gli esercizi della libreria senza disegni; testi predefiniti per i personali', async ({ page }) => {
+  const sheet = page.locator('#sheetPanel');
+  // esercizio della libreria senza disegni, mai usato: si aggiunge dal selettore
+  await page.locator('[data-a="extraAdd"]').click();
+  await page.locator('#pq').fill('crunch alla macchina');
+  await page.locator('.pitem').first().click();
+  await card(page, 2).locator('.badges [data-a="info"]').click();
+  await expect(sheet.locator('h3').first()).toHaveText('Esecuzione');
+  await expect(sheet).toContainText('Posizione iniziale'); // testo nuovo
+  await expect(sheet).not.toContainText('Workout Guide');
+  await sheet.locator('input[data-photo="1"]').setInputFiles({ name: 'fine.png', mimeType: 'image/png', buffer: PNG });
+  await expect(page.locator('#toast')).toHaveText('Foto salvata');
+  await expect(sheet.locator('.exec figure').nth(1).locator('img')).toHaveAttribute('src', /^blob:/);
+  await sheet.locator('.exec [data-a="imgZoom"]').click();
+  await expect(sheet.locator('.zoomimg')).toHaveAttribute('src', /^blob:/);
+  await sheet.locator('[data-a="closeSheet"]').click();
+  await expect(card(page, 2).locator('.thumb img')).toHaveAttribute('src', /^blob:/);
+  // un esercizio con i disegni non propone le foto
+  await card(page, 0).locator('.badges [data-a="info"]').click();
+  await expect(sheet.locator('input[data-photo]')).toHaveCount(0);
+  await sheet.locator('[data-a="closeSheet"]').click();
+
+  // personale con un nome noto: testi predefiniti, finché non li sostituisce l'utente
+  await page.evaluate(() => {
+    const d = JSON.parse(localStorage.getItem('ferro.v1'));
+    d.exercises.find(e => e.id === 'x3').name = 'Leg raise su panca inclinata';
+    d.exercises.find(e => e.id === 'x3').info = { tips: 'Il mio consiglio' };
+    localStorage.setItem('ferro.v1', JSON.stringify(d));
+  });
+  await page.reload();
+  await card(page, 1).locator('.badges [data-a="info"]').click();
+  await expect(sheet).toContainText('Solleva le gambe');
+  await expect(sheet).toContainText('Il mio consiglio');
+  await expect(sheet).not.toContainText('Il lavoro vero è il sollevamento');
+});

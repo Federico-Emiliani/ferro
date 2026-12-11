@@ -17,7 +17,7 @@ import { uid, toast, e1rm, num, dayStart } from './util.js';
 import { LIBRARY, LIB, MUSCLES, slugify } from '../data/exercises.js';
 import { INFO } from '../data/exercise-info.js';
 
-export const KEY = 'ferro.v1', SCHEMA = 3, VERSION = '4.1';
+export const KEY = 'ferro.v1', SCHEMA = 3, VERSION = '4.2';
 /** Copia dei dati grezzi presa prima di migrare dalla versione v (ferro.v1.backup, ferro.v2.backup…). */
 export const backupKey = v => `ferro.v${v}.backup`;
 export const FREE = 'free'; // chiave UI della tab "Libero"
@@ -88,7 +88,9 @@ export function resolveEx(x){
   if(!x)return null;
   const l=x.slug&&LIB[x.slug];
   if(l)return {...x,name:l.name,group:l.group,equip:l.equip,muscles:l.muscles,info:INFO[l.slug]||{}};
-  return {equip:'',info:{},...x,muscles:{...NO_M,...(x.muscles||{})}};
+  // personali: i campi di testo lasciati vuoti prendono, se c'è, il testo predefinito con lo slug del nome
+  const own=Object.fromEntries(Object.entries(x.info||{}).filter(([,v])=>v&&String(v).trim()));
+  return {equip:'',...x,info:{...(INFO[slugify(x.name||'')]||{}),...own},muscles:{...NO_M,...(x.muscles||{})}};
 }
 export const exObj = id => id&&id.startsWith('lib:')?libEx(id.slice(4)):resolveEx(S.exercises.find(x=>x.id===id));
 export const exName = id => (exObj(id)||{name:'(esercizio eliminato)'}).name;

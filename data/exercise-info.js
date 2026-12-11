@@ -275,5 +275,110 @@ export const INFO = {
     breath: 'Espira mentre ti fletti, inspira tornando su.',
     tips: 'Il movimento viene dalla flessione della colonna, non dalle anche. Le mani restano ferme vicino alla testa.',
     errors: 'Sedersi sui talloni muovendo le anche; tirare con le braccia; carico eccessivo.'
+  },
+  'croci-manubri-su-panca-piana': {
+    start: 'Sdraiato sulla panca piana, piedi a terra, scapole addotte e petto alto. Manubri sopra il petto con i palmi che si guardano e gomiti leggermente piegati.',
+    move: 'Apri le braccia ad arco verso l\'esterno mantenendo fisso l\'angolo dei gomiti, fino a sentire un buon allungamento del petto (manubri circa all\'altezza delle spalle). Richiudi con lo stesso arco come per abbracciare un albero.',
+    goal: 'Isolare i pettorali lavorando sull\'allungamento, con poco intervento dei tricipiti.',
+    breath: 'Inspira mentre apri, espira mentre richiudi.',
+    tips: 'Carico moderato e discesa lenta. Fermati in alto prima che i manubri si tocchino, per non perdere tensione.',
+    errors: 'Piegare e stendere i gomiti trasformando il movimento in una spinta; scendere troppo in basso stressando le spalle; spalle che si staccano dalla panca.'
+  },
+  'lat-machine-presa-inversa': {
+    start: 'Seduto alla lat machine, cosce bloccate sotto i rulli. Afferra la barra con i palmi verso di te, mani alla larghezza delle spalle, braccia tese e busto appena inclinato indietro.',
+    move: 'Tira la barra verso la parte alta del petto portando i gomiti in basso e vicino ai fianchi. Risali in controllo fino a braccia distese, lasciando salire le scapole.',
+    goal: 'Allenare i dorsali con un maggior contributo dei bicipiti rispetto alla presa prona.',
+    breath: 'Espira mentre tiri, inspira mentre risali.',
+    tips: 'Avvia ogni ripetizione abbassando le scapole, poi piega i gomiti. Petto in fuori verso la barra.',
+    errors: 'Dondolare con il busto per aiutarsi; fermarsi a metà in alto senza distendere le braccia; tirare solo con le braccia.'
+  },
+  'rematore-su-panca-inclinata': {
+    start: 'Petto appoggiato sullo schienale della panca inclinata (o della dorsy-bench), piedi ben piantati. Afferra le maniglie o i manubri con le braccia tese verso il basso.',
+    move: 'Tira verso i fianchi portando i gomiti indietro e stringendo le scapole. Torna giù lentamente fino a braccia distese, lasciando le scapole allungarsi.',
+    goal: 'Allenare dorsali, romboidi e deltoidi posteriori senza caricare la zona lombare, grazie all\'appoggio del petto.',
+    breath: 'Espira durante la tirata, inspira in discesa.',
+    tips: 'Tieni il petto sempre a contatto con l\'appoggio. Una breve pausa in alto aumenta il lavoro sulla schiena.',
+    errors: 'Staccare il petto dall\'appoggio per slanciare il peso; alzare le spalle verso le orecchie; ripetizioni incomplete.'
+  },
+  'crunch-alla-macchina': {
+    start: 'Seduto alla macchina con il petto o le spalle contro i cuscinetti (o le mani sulle maniglie), piedi bloccati. Regola il sedile in modo che il perno sia all\'altezza dell\'ombelico.',
+    move: 'Arrotonda la schiena portando il petto verso il bacino, contraendo gli addominali. Torna indietro lentamente fino alla posizione di partenza senza appoggiare il peso.',
+    goal: 'Allenare il retto addominale con un carico regolabile, come un qualsiasi altro muscolo.',
+    breath: 'Espira mentre ti chiudi, inspira tornando indietro.',
+    tips: 'Pensa ad avvicinare le costole al bacino. Meglio un carico che permetta un movimento controllato.',
+    errors: 'Tirare con le braccia; muovere solo le anche senza flettere la colonna; ritorno veloce che sbatte il pacco pesi.'
+  },
+  'croci-ai-cavi-dall-alto': {
+    start: 'In piedi al centro dei cavi, con le carrucole in alto. Un passo avanti, busto leggermente inclinato, maniglie in mano con le braccia aperte e i gomiti appena piegati.',
+    move: 'Porta le mani in basso e in avanti con un ampio arco, fino a farle incontrare davanti al bacino. Ritorna lentamente aprendo le braccia fino a sentire l\'allungamento del petto.',
+    goal: 'Isolare i pettorali, soprattutto la parte bassa, con una tensione costante per tutto il movimento.',
+    breath: 'Espira mentre chiudi, inspira mentre apri.',
+    tips: 'L\'angolo dei gomiti resta fisso. Contrai il petto per un istante quando le mani si incontrano.',
+    errors: 'Piegare i gomiti trasformando le croci in una spinta; inclinarsi troppo in avanti; aprire oltre la linea delle spalle.'
+  },
+  'sit-up-su-panca-declinata': {
+    start: 'Seduto sulla panca declinata con i piedi bloccati sotto i rulli. Mani vicino alle tempie o incrociate sul petto (con un disco, tenuto contro il petto).',
+    move: 'Scendi indietro in controllo fino a quando la parte bassa della schiena sfiora la panca. Risali arrotondando la schiena fino a portare il busto quasi verticale.',
+    goal: 'Rinforzare addominali e flessori dell\'anca; con la panca più inclinata o un disco aumenta la difficoltà.',
+    breath: 'Inspira in discesa, espira in salita.',
+    tips: 'Sali "arrotolando" la colonna, prima la testa e le spalle. Controlla la discesa, senza lasciarti cadere.',
+    errors: 'Tirare la testa con le mani; slanciarsi con le braccia; scendere troppo in fretta inarcando la schiena.'
+  },
+  'iperestensioni': {
+    start: 'Sulla panca per iperestensioni, il bordo del cuscino appena sotto le creste iliache e i talloni bloccati. Busto disteso in linea con le gambe, mani al petto (con un disco, tenuto contro il petto).',
+    move: 'Scendi piegandoti in avanti dalle anche con la schiena neutra, fino a sentire l\'allungamento dei femorali. Risali contraendo glutei e lombari fino a riportare il busto in linea con le gambe.',
+    goal: 'Rinforzare lombari, glutei e femorali; utile come complemento a stacchi e squat.',
+    breath: 'Inspira in discesa, espira in salita.',
+    tips: 'Movimento lento e controllato. Fermati quando il corpo è in linea retta, senza andare oltre.',
+    errors: 'Iperestendere la schiena in alto; usare lo slancio; cuscino troppo alto che blocca il movimento delle anche.'
+  },
+  'stacco-a-gambe-tese': {
+    start: 'In piedi, piedi alla larghezza delle anche, bilanciere in presa prona davanti alle cosce. Ginocchia appena sbloccate (quasi tese), schiena neutra, scapole addotte.',
+    move: 'Spingi le anche indietro e scendi con il bilanciere lungo le gambe, mantenendo le ginocchia quasi tese, fino a sentire un forte allungamento dei femorali. Risali spingendo le anche in avanti.',
+    goal: 'Allenare femorali, glutei e lombari, con un grande lavoro in allungamento sui femorali.',
+    breath: 'Inspira e contrai l\'addome prima di scendere, espira in risalita.',
+    tips: 'Il bilanciere resta a contatto con le gambe. Scendi solo finché la schiena resta neutra: la profondità dipende dalla flessibilità.',
+    errors: 'Schiena arrotondata; bilanciere che si allontana dalle gambe; piegare le ginocchia trasformandolo in uno stacco classico.'
+  },
+  'hack-squat': {
+    start: 'Sulla macchina hack squat, schiena e spalle contro gli appoggi, piedi sulla pedana alla larghezza delle spalle con le punte leggermente aperte. Sblocca le sicure.',
+    move: 'Scendi piegando le ginocchia fino a cosce almeno parallele alla pedana. Spingi con tutta la pianta del piede per risalire, senza bloccare le ginocchia in alto.',
+    goal: 'Allenare i quadricipiti con un movimento guidato e la schiena sostenuta; coinvolge anche i glutei.',
+    breath: 'Inspira in discesa, espira in spinta.',
+    tips: 'Piedi più in basso sulla pedana = più quadricipiti; più in alto = più glutei. Ginocchia nella direzione delle punte.',
+    errors: 'Talloni che si sollevano; ginocchia che cedono verso l\'interno; schiena che si stacca dall\'appoggio; discesa a metà.'
+  },
+  // Testi predefiniti per esercizi personali, cercati con lo slug del nome (vedi resolveEx in js/store.js)
+  'leg-raise-su-panca-inclinata': {
+    start: 'Sdraiato sulla panca inclinata con la testa in alto, mani aggrappate alla panca dietro la testa. Gambe distese o con le ginocchia leggermente piegate.',
+    move: 'Solleva le gambe fino a quando sono verticali, poi stacca leggermente il bacino dalla panca portando le ginocchia verso il petto. Scendi lentamente senza appoggiare i piedi.',
+    goal: 'Allenare gli addominali, in particolare la parte bassa, insieme ai flessori dell\'anca; più inclinata è la panca, più è difficile.',
+    breath: 'Espira mentre sali, inspira mentre scendi.',
+    tips: 'Il lavoro vero è il sollevamento del bacino alla fine. Tieni la parte bassa della schiena aderente alla panca durante la discesa.',
+    errors: 'Slanciare le gambe; inarcare la schiena in discesa; muovere solo le gambe senza arrotolare il bacino.'
+  },
+  'alzate-laterali-1-braccio-su-panca-inclinata': {
+    start: 'Sdraiato su un fianco sulla panca inclinata (circa 30-45°), il braccio libero sopra. Manubrio in mano con il braccio verso il basso davanti al corpo e gomito leggermente piegato.',
+    move: 'Solleva il manubrio di lato con un arco fino a poco oltre la linea della spalla. Scendi lentamente fino al punto di partenza, senza appoggiare il peso.',
+    goal: 'Isolare il deltoide laterale con una tensione alta anche all\'inizio del movimento, dove le alzate in piedi sono più facili.',
+    breath: 'Espira mentre sollevi, inspira mentre scendi.',
+    tips: 'Carico leggero e movimento lento. Guida con il gomito, la mano non deve superarlo.',
+    errors: 'Ruotare il busto per aiutarsi; alzare la spalla verso l\'orecchio; braccio completamente teso che sovraccarica il gomito.'
+  },
+  'lat-machine-presa-neutra-trazibar': {
+    start: 'Seduto alla lat machine con le cosce bloccate. Afferra le maniglie parallele della trazibar con i palmi che si guardano, braccia tese e busto appena inclinato indietro.',
+    move: 'Tira la barra verso la parte alta del petto portando i gomiti in basso lungo i fianchi. Risali in controllo fino a braccia distese.',
+    goal: 'Allenare i dorsali in una posizione comoda per spalle e polsi, con un buon contributo di bicipiti e brachioradiale.',
+    breath: 'Espira mentre tiri, inspira mentre risali.',
+    tips: 'Prima abbassa le scapole, poi piega i gomiti. Porta il petto verso la barra, non la barra verso il collo.',
+    errors: 'Dondolare con il busto; tirare dietro la nuca; risalita veloce senza controllo.'
+  },
+  'pullover-su-panca-traversa-con-manubrio': {
+    start: 'Spalle appoggiate di traverso sulla panca, piedi a terra e bacino un po\' più basso delle spalle. Manubrio tenuto a due mani sopra il petto, braccia quasi tese.',
+    move: 'Porta il manubrio dietro la testa con un arco, mantenendo i gomiti leggermente piegati, fino a sentire l\'allungamento di dorsali e petto. Riportalo sopra il petto con lo stesso arco.',
+    goal: 'Allenare dorsali e pettorali in allungamento e lavorare sulla mobilità delle spalle.',
+    breath: 'Inspira profondamente mentre scendi dietro la testa, espira mentre risali.',
+    tips: 'L\'angolo dei gomiti resta fisso. Scendi solo fin dove le spalle lo permettono senza dolore.',
+    errors: 'Piegare molto i gomiti trasformandolo in un\'estensione dei tricipiti; bacino che sale; scendere troppo con un carico eccessivo.'
   }
 };

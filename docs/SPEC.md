@@ -13,7 +13,7 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v4.1)
+## 2. Stato attuale (v4.2)
 
 Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `diary`, `exercise`, `progress`, `charts`, `settings`), `data/exercises.js` (libreria) e `data/exercise-info.js` (istruzioni). Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
 
@@ -28,11 +28,12 @@ Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `
 - progressi: allenamenti per settimana; 1RM, carico max, volume e ripetizioni max per esercizio; elenco record;
 - impostazioni e backup JSON (l'import accetta anche i backup v1);
 - **libreria di 140 esercizi** in italiano con gruppo, attrezzo e muscoli principali/secondari/accessori; il selettore cerca per nome, muscolo e attrezzo;
-- **scheda esercizio** (F6), da ⓘ nella card, dal Diario e da Progressi: schema muscolare fronte/retro, istruzioni in sei sezioni (scritte per 34 esercizi), storico con record, grafico del 1RM e sessioni;
+- **scheda esercizio** (F6), da ⓘ nella card, dal Diario e da Progressi: schema muscolare fronte/retro, istruzioni in sei sezioni (scritte per 43 esercizi della libreria su 140, più 4 testi predefiniti per esercizi personali; le altre in arrivo a gruppi), storico con record, grafico del 1RM e sessioni;
 - **esercizi personali** modificabili: nome, gruppo, attrezzo, muscoli (toccandoli sullo schema o nell'elenco) e testi; si possono eliminare (vengono tolti anche dal programma e dal diario, con conferma).
 - **immagini delle posizioni iniziale e finale** (F6, Fase 4) per 124 esercizi su 140, nella sezione "Esecuzione" della scheda, ingrandibili con un tocco; anteprima dell'esercizio nelle card, nel Diario e nel selettore; schermata "Crediti e licenze" nelle impostazioni;
 - **foto personali** (inizio e fine) per gli esercizi creati dall'utente, salvate in IndexedDB e incluse nel backup.
 - **superset** (Fase 5): nel programma due o più esercizi consecutivi si uniscono con 🔗 (sigle A1, A2…); recupero solo sull'ultimo del gruppo; in allenamento card marcate, pallini raggruppati, passaggio automatico all'esercizio successivo del gruppo dopo ogni serie (salta quelli completati); timer sempre manuale.
+- **foto personali anche per gli esercizi della libreria senza disegni** (v4.2), ad esempio le macchine della propria palestra.
 
 I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 3). Le migrazioni v1 → v2 → v3 sono automatiche. Prima di migrare, l'app salva i dati originali in `ferro.v<versione>.backup` (`ferro.v1.backup`, `ferro.v2.backup`). Dalla v3 gli esercizi della libreria sono collegati per codice fisso (slug): gli aggiornamenti della libreria arrivano anche agli esercizi già usati. **Le versioni nuove devono migrare i dati senza perderli.**
 
@@ -210,5 +211,11 @@ Prese l'11/12/2026 (Fase 5):
 39. Timer: resta manuale anche nel superset; il badge ⏱ c'è solo sull'ultimo esercizio del gruppo, sugli altri il pulsante "🔗 poi …" porta al successivo.
 40. Dopo ogni serie si passa da soli alla card successiva del gruppo, in giro, saltando quelle spuntate.
 41. Dato: campo facoltativo `link: true` sull'esercizio del programma ("unito al successivo"). Nessuna migrazione: lo schema resta v3 e i backup vecchi restano validi. Spostando o togliendo un esercizio i suoi collegamenti si sciolgono.
+
+Prese l'11/12/2026 (rifiniture, v4.2):
+42. Le 4 schede reali di Federico (Palestra 1–4) e il loro storico sono stati caricati con un file di backup generato a parte (non nel repository); i dati di prova sono stati sostituiti.
+43. Descrizioni: prima i 13 esercizi delle schede di Federico, poi il resto della libreria a gruppi. Testi scritti da zero per Ferro.
+44. Esercizi personali: i campi di testo vuoti mostrano il testo predefinito cercato con lo slug del nome in `data/exercise-info.js`; quello scritto dall'utente ha la precedenza. Nessuna modifica ai dati.
+45. Foto dell'utente anche per gli esercizi della libreria che non hanno disegni; dove ci sono i disegni si usano solo quelli.
 
 Aperte: nessuna. Annotare qui le prossime.

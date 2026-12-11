@@ -1,6 +1,6 @@
 // Scheda esercizio (F6): informazioni con schema muscolare, storico personale ed editor degli esercizi personali.
 import { esc, fmt, dF, e1rm, toast } from './util.js';
-import { S, save, exObj, allExercises, logged, recomputePRs } from './store.js';
+import { S, save, exObj, allExercises, logged, recomputePRs, ensureEx } from './store.js';
 import { MUSCLES, GROUPS, EQUIP } from '../data/exercises.js';
 import { INFO_FIELDS } from '../data/exercise-info.js';
 import { ui, render, openSheet, closeSheet } from './ui.js';
@@ -61,16 +61,19 @@ function legend(m){
 
 /* ============ immagini ============ */
 /** Immagini dell'esercizio: [inizio, fine] (una sola per gli isometrici). Personali: le foto dell'utente. */
+const drawings = ex => (ex&&!ex.custom&&self.FERRO_IMG&&self.FERRO_IMG[ex.slug||(ex.id||'').replace(/^lib:/,'')])||[];
+/** Usa le foto dell'utente: esercizi personali e quelli della libreria senza disegni. */
+const usesPhotos = ex => !!ex&&(ex.custom||!drawings(ex).length);
 export function exImages(ex){
   if(!ex)return [];
-  if(ex.custom)return [photoUrl(ex.id,0),photoUrl(ex.id,1)].filter(Boolean);
-  return (self.FERRO_IMG&&self.FERRO_IMG[ex.slug||(ex.id||'').replace(/^lib:/,'')])||[];
+  if(usesPhotos(ex))return [photoUrl(ex.id,0),photoUrl(ex.id,1)].filter(Boolean);
+  return drawings(ex);
 }
 /** Contenuto dell'anteprima: la prima immagine o, se manca, l'iniziale del nome. */
 export function thumbIn(ex){const im=exImages(ex)[0];return im?`<img src="${im}" alt="" loading="lazy">`:esc((ex&&ex.name||'?').charAt(0))}
 const LABELS = n => n===1?['Posizione']:['Inizio','Fine'];
 function execSection(ex){
-  if(ex.custom)return `<h3>Esecuzione</h3><div class="exec">${[0,1].map(i=>{const u=photoUrl(ex.id,i);
+  if(usesPhotos(ex))return `<h3>Esecuzione</h3><div class="exec">${[0,1].map(i=>{const u=photoUrl(ex.id,i);
     return `<figure>${u?`<button class="ximg" data-a="imgZoom" data-i="${i}"><img src="${u}" alt="${i?'Fine':'Inizio'}"></button><button class="pdel" data-a="photoDel" data-i="${i}" aria-label="Elimina la foto">✕</button>`
       :`<label class="ximg add"><span>📷</span><span>Aggiungi foto</span><input type="file" accept="image/*" data-photo="${i}" hidden></label>`}<figcaption>${i?'Fine':'Inizio'}</figcaption></figure>`}).join('')}</div>`;
   const im=exImages(ex);if(!im.length)return '';const L=LABELS(im.length);
@@ -78,11 +81,11 @@ function execSection(ex){
   <p class="mut xs">Disegni: Workout Guide di Bryl Lim, CC BY-SA 4.0</p>`;
 }
 function openZoom(i){
-  const ex=exObj(ui.exId),im=ex.custom?[photoUrl(ex.id,0),photoUrl(ex.id,1)]:exImages(ex),L=ex.custom?['Inizio','Fine']:LABELS(im.length);
+  const ex=exObj(ui.exId),ph=usesPhotos(ex),im=ph?[photoUrl(ex.id,0),photoUrl(ex.id,1)]:exImages(ex),L=ph?['Inizio','Fine']:LABELS(im.length);
   const idx=im.map((u,k)=>u?k:-1).filter(k=>k>=0);if(!idx.includes(i))i=idx[0];
   openSheet(`<div class="sheet-h"><button class="icon" data-a="exTab" data-v="info" aria-label="Indietro">‹</button><b class="grow">${esc(ex.name)}</b><button class="icon" data-a="closeSheet" aria-label="Chiudi">✕</button></div>
   ${idx.length>1?`<div class="seg">${idx.map(k=>`<button class="${k===i?'on':''}" data-a="imgZoom" data-i="${k}">${L[k]}</button>`).join('')}</div>`:''}
-  <img class="zoomimg${ex.custom?' photo':''}" src="${im[i]}" alt="${L[i]}">`);
+  <img class="zoomimg${ph?' photo':''}" src="${im[i]}" alt="${L[i]}">`);
 }
 
 /* ============ scheda esercizio ============ */
@@ -174,6 +177,7 @@ export const actions = {
 /** Foto scelta dal telefono per un esercizio personale (chiamata da main.js all'evento change). */
 export async function photoPicked(i,file){
   if(!file||!ui.exId)return;
+  if(ui.exId.startsWith('lib:')){ui.exId=ensureEx(ui.exId);save()} // esercizio della libreria mai usato: entra nei dati
   try{await savePhoto(ui.exId,i,file)}catch(err){toast('Impossibile leggere la foto');return}
   render();openExercise(ui.exId);toast('Foto salvata');
 }
