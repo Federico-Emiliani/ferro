@@ -145,7 +145,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | 2 ✅ | F7 Diario con calendario | Calendario degli esercizi svolti |
 | 3 ✅ | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
 | 4 ✅ | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
-| 5 | Extra P3 | — |
+| 5 | Extra P3: solo il superset | Superset nel programma e nell'allenamento |
 
 Ogni fase si chiude con: test superati, deploy, prova sul telefono, aggiornamento di questo documento.
 
@@ -201,4 +201,9 @@ Prese l'11/12/2026 (Fase 4):
 33. Le immagini (circa 6 MB) sono salvate tutte per l'uso offline, in una cache separata (`ferro-img-v1`) che non si riscarica a ogni rilascio.
 34. Foto degli esercizi personali: ridotte a 900 px, JPEG, in IndexedDB (database `ferro`, archivio `photos`); nel backup come campo `photos`. Lo schema di `S` non cambia (resta v3).
 
-Aperte: nessuna. Annotare qui le prossime.
+Prese l'11/12/2026 (Fase 5):
+35. Niente registro del peso corporeo: a Federico non interessa.
+36. Niente confronto "oggi vs ultima volta" sulla card: la riga "Ultima volta" con carichi e ripetizioni basta già.
+37. Si fa il superset.
+
+Aperte: dettagli del superset (vedi piano della Fase 5).
