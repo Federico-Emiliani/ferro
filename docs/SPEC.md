@@ -13,7 +13,7 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v4.0)
+## 2. Stato attuale (v4.1)
 
 Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `diary`, `exercise`, `progress`, `charts`, `settings`), `data/exercises.js` (libreria) e `data/exercise-info.js` (istruzioni). Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
 
@@ -32,6 +32,7 @@ Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `
 - **esercizi personali** modificabili: nome, gruppo, attrezzo, muscoli (toccandoli sullo schema o nell'elenco) e testi; si possono eliminare (vengono tolti anche dal programma e dal diario, con conferma).
 - **immagini delle posizioni iniziale e finale** (F6, Fase 4) per 124 esercizi su 140, nella sezione "Esecuzione" della scheda, ingrandibili con un tocco; anteprima dell'esercizio nelle card, nel Diario e nel selettore; schermata "Crediti e licenze" nelle impostazioni;
 - **foto personali** (inizio e fine) per gli esercizi creati dall'utente, salvate in IndexedDB e incluse nel backup.
+- **superset** (Fase 5): nel programma due o più esercizi consecutivi si uniscono con 🔗 (sigle A1, A2…); recupero solo sull'ultimo del gruppo; in allenamento card marcate, pallini raggruppati, passaggio automatico all'esercizio successivo del gruppo dopo ogni serie (salta quelli completati); timer sempre manuale.
 
 I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 3). Le migrazioni v1 → v2 → v3 sono automatiche. Prima di migrare, l'app salva i dati originali in `ferro.v<versione>.backup` (`ferro.v1.backup`, `ferro.v2.backup`). Dalla v3 gli esercizi della libreria sono collegati per codice fisso (slug): gli aggiornamenti della libreria arrivano anche agli esercizi già usati. **Le versioni nuove devono migrare i dati senza perderli.**
 
@@ -145,7 +146,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | 2 ✅ | F7 Diario con calendario | Calendario degli esercizi svolti |
 | 3 ✅ | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
 | 4 ✅ | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
-| 5 | Extra P3: solo il superset | Superset nel programma e nell'allenamento |
+| 5 🔄 | Extra P3: solo il superset (implementato, in prova sul telefono) | Superset nel programma e nell'allenamento |
 
 Ogni fase si chiude con: test superati, deploy, prova sul telefono, aggiornamento di questo documento.
 
@@ -205,5 +206,9 @@ Prese l'11/12/2026 (Fase 5):
 35. Niente registro del peso corporeo: a Federico non interessa.
 36. Niente confronto "oggi vs ultima volta" sulla card: la riga "Ultima volta" con carichi e ripetizioni basta già.
 37. Si fa il superset.
+38. Superset anche di tre o più esercizi (triset, circuiti).
+39. Timer: resta manuale anche nel superset; il badge ⏱ c'è solo sull'ultimo esercizio del gruppo, sugli altri il pulsante "🔗 poi …" porta al successivo.
+40. Dopo ogni serie si passa da soli alla card successiva del gruppo, in giro, saltando quelle spuntate.
+41. Dato: campo facoltativo `link: true` sull'esercizio del programma ("unito al successivo"). Nessuna migrazione: lo schema resta v3 e i backup vecchi restano validi. Spostando o togliendo un esercizio i suoi collegamenti si sciolgono.
 
-Aperte: dettagli del superset (vedi piano della Fase 5).
+Aperte: nessuna. Annotare qui le prossime.

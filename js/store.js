@@ -8,7 +8,8 @@
 //       da data/exercises.js e data/exercise-info.js (name e group restano come riserva);
 //     - personali: {id, custom:true, name, group, equip, muscles:{p,s,a}, info:{start,move,goal,breath,tips,errors}}.
 //     Gli esercizi della libreria mai usati non sono nei dati: vengono aggiunti al primo uso (ensureEx).
-//   program:   {days: [{id, name, items: [{id, exId, target:'4x6-8', rest: secondi, note}]}]}
+//   program:   {days: [{id, name, items: [{id, exId, target:'4x6-8', rest: secondi, note, link?}]}]}
+//              link: true = in superset con l'esercizio successivo (campo facoltativo, dalla v4.1)
 //   sessions:  [{id, dayId (null = allenamento libero), name, start, end, prs:[exId],
 //                entries: [{id, exId, itemId?, extra?, rest?, done, doneAt?, sets: [{kg, reps, t?}]}]}]
 //   timer, settings
@@ -16,7 +17,7 @@ import { uid, toast, e1rm, num, dayStart } from './util.js';
 import { LIBRARY, LIB, MUSCLES, slugify } from '../data/exercises.js';
 import { INFO } from '../data/exercise-info.js';
 
-export const KEY = 'ferro.v1', SCHEMA = 3, VERSION = '4.0';
+export const KEY = 'ferro.v1', SCHEMA = 3, VERSION = '4.1';
 /** Copia dei dati grezzi presa prima di migrare dalla versione v (ferro.v1.backup, ferro.v2.backup…). */
 export const backupKey = v => `ferro.v${v}.backup`;
 export const FREE = 'free'; // chiave UI della tab "Libero"
@@ -111,6 +112,15 @@ export const isToday = t => dayStart(t)===dayStart(Date.now());
 export const setCount = s => s.entries.reduce((n,e)=>n+e.sets.length,0);
 export const vol = s => s.entries.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+(x.kg||0)*(x.reps||0),0),0);
 
+/** Gruppi superset di un elenco di esercizi del programma: per ogni posizione null oppure
+ *  {g: indice del gruppo, label: 'A'…, pos: posizione nel gruppo da 0, size: numero di esercizi}. */
+export function supersets(items){
+  const out=items.map(()=>null);let g=0;
+  for(let i=0;i<items.length;){let j=i;while(j<items.length-1&&items[j].link)j++;
+    if(j>i){for(let k=i;k<=j;k++)out[k]={g,label:String.fromCharCode(65+g%26),pos:k-i,size:j-i+1};g++}
+    i=j+1}
+  return out;
+}
 /** Sessioni con almeno una serie, con i soli esercizi che hanno serie (per storico e progressi). */
 export const logged = () => S.sessions.filter(s=>setCount(s)>0).map(s=>({...s,entries:s.entries.filter(e=>e.sets.length)}));
 

@@ -1,7 +1,7 @@
 // Schermata "Allena": barra dei giorni, card degli esercizi a scorrimento orizzontale,
 // serie registrate con "+", spunta per esercizio completato, timer dal badge del recupero.
 import { $, esc, uid, num, fmt, mmss, toast } from './util.js';
-import { S, FREE, save, exObj, exName, dayById, setCount, todaySession, prevSets, recomputePRs, muscleNames } from './store.js';
+import { S, FREE, save, exObj, exName, dayById, setCount, todaySession, prevSets, recomputePRs, muscleNames, supersets } from './store.js';
 import { openExercise, thumbIn } from './exercise.js';
 import { ui, render, openSheet, closeSheet, openPicker } from './ui.js';
 import { startTimer } from './timer.js';
@@ -23,10 +23,11 @@ export function defaultDay(){
 function cardsFor(key){
   const s=todaySession(key,false),entries=s?s.entries:[],used=new Set(),cards=[];
   const day=key===FREE?null:dayById(key);
-  if(day)day.items.forEach(it=>{
+  const ss=day?supersets(day.items):[];
+  if(day)day.items.forEach((it,i)=>{
     const e=entries.find(e=>!used.has(e)&&e.itemId===it.id)||entries.find(e=>!used.has(e)&&!e.itemId&&!e.extra&&e.exId===it.exId);
     if(e)used.add(e);
-    cards.push({key:it.id,exId:it.exId,item:it,entry:e||null,rest:it.rest,target:it.target,note:it.note});
+    cards.push({key:it.id,exId:it.exId,item:it,entry:e||null,rest:it.rest,target:it.target,note:it.note,ss:ss[i]});
   });
   entries.forEach(e=>{if(!used.has(e))cards.push({key:'e'+e.id,exId:e.exId,item:null,entry:e,rest:e.rest??S.settings.rest,target:'',note:'',extra:true})});
   return cards;
@@ -60,7 +61,9 @@ export function vTrain(){
     else h+=`<div class="empty"><p>Questo giorno non ha esercizi.</p><button class="btn" data-a="editDay" data-id="${ui.day}">Modifica il giorno</button></div>`;
   }else{
     h+=`<div class="deck" id="deck">${cards.map((c,i)=>card(c,i,cards.length)).join('')}</div>`;
-    h+=`<div class="dots">${cards.map((c,i)=>`<button class="dot${c.entry&&c.entry.done?' ok':''}" data-a="dot" data-i="${i}" aria-label="Esercizio ${i+1}"><i></i></button>`).join('')}</div>`;
+    // pallini: quelli di un superset sono raggruppati sotto una barra
+    const dot=(c,i)=>`<button class="dot${c.entry&&c.entry.done?' ok':''}" data-a="dot" data-i="${i}" aria-label="Esercizio ${i+1}"><i></i></button>`;
+    h+=`<div class="dots">${cards.map((c,i)=>(c.ss&&c.ss.pos===0?'<span class="dgrp">':'')+dot(c,i)+(c.ss&&c.ss.pos===c.ss.size-1?'</span>':'')).join('')}</div>`;
   }
   h+=`<button class="btn wide ghost" data-a="extraAdd">${ui.day===FREE?'+ Aggiungi esercizio':'+ Esercizio extra'}</button>`;
   return h;
@@ -69,11 +72,12 @@ function card(c,i,n){
   const e=c.entry,sets=e?e.sets:[],done=!!(e&&e.done),ex=exObj(c.exId)||{name:exName(c.exId),group:'Altro'};
   const s=todaySession(ui.day,false),prev=prevSets(c.exId,s&&s.id);
   const k=esc(c.key);
-  let h=`<article class="xcard${done?' done':''}" data-k="${k}">
+  const ss=c.ss,mid=ss&&ss.pos<ss.size-1,nextC=mid?cardsFor(ui.day)[i+1]:null;
+  let h=`<article class="xcard${done?' done':''}${ss?' ss':''}" data-k="${k}">
   <div class="xhead"><button class="thumb" data-a="info" data-k="${k}" style="--g:${GROUP_COLORS[ex.group]||GROUP_COLORS.Altro}" aria-label="Dettaglio esercizio">${thumbIn(ex)}</button>
-   <div class="grow"><div class="mut sm">${i+1} di ${n}${c.extra?' · extra':''}</div><b class="xname">${i+1}. ${esc(ex.name)}</b><div class="mut sm">${esc([ex.group,...muscleNames(ex,'p')].join(' · '))}</div></div>
+   <div class="grow"><div class="mut sm">${i+1} di ${n}${c.extra?' · extra':''}${ss?` · <span class="sstag">Superset ${ss.label} · ${ss.pos+1} di ${ss.size}</span>`:''}</div><b class="xname">${i+1}. ${esc(ex.name)}</b><div class="mut sm">${esc([ex.group,...muscleNames(ex,'p')].join(' · '))}</div></div>
    <button class="tick${done?' on':''}" data-a="done" data-k="${k}" aria-label="${done?'Togli la spunta':'Esercizio completato'}">✓</button></div>
-  <div class="badges">${c.target?`<span class="pill">🎯 ${esc(c.target)}</span>`:''}<button class="pill acc" data-a="rest" data-k="${k}" aria-label="Avvia il recupero">⏱ ${mmss(c.rest)}</button><button class="pill info" data-a="info" data-k="${k}" aria-label="Dettaglio">ⓘ</button></div>`;
+  <div class="badges">${c.target?`<span class="pill">🎯 ${esc(c.target)}</span>`:''}${mid?`<button class="pill ssnext" data-a="dot" data-i="${i+1}" aria-label="Esercizio successivo del superset">🔗 poi ${esc(exName(nextC.exId))}</button>`:`<button class="pill acc" data-a="rest" data-k="${k}" aria-label="Avvia il recupero">⏱ ${mmss(c.rest)}</button>`}<button class="pill info" data-a="info" data-k="${k}" aria-label="Dettaglio">ⓘ</button></div>`;
   if(c.item)h+=`<button class="note${c.note?'':' empty'}" data-a="note" data-k="${k}">${c.note?esc(c.note):'+ Aggiungi una nota'}</button>`;
   h+=`<ol class="sets">${sets.map((x,j)=>`<li><button class="setline" data-a="editSet" data-k="${k}" data-j="${j}"><span class="mut">${ord(j)}</span><b>${setTxt(x)}</b><span class="mut">✎</span></button></li>`).join('')}</ol>`;
   if(prev.length)h+=`<div class="mut sm last">Ultima volta: ${prev.map(x=>`${x.reps}×${x.kg!=null?fmt(x.kg):'c.l.'}`).join(' · ')}</div>`;
@@ -104,6 +108,9 @@ function addSave(c){
   const e=entryFor(c),s=todaySession(ui.day,true),now=Date.now();
   e.sets.push({kg,reps,t:now});s.end=Math.max(s.end,now);recomputePRs();
   ui.adding=null;save();render();
+  // superset: si passa da solo all'esercizio successivo del gruppo non ancora completato (in giro)
+  if(c.ss&&c.ss.size>1){const cards=cardsFor(ui.day),cur=cards.findIndex(x=>x.key===c.key),first=cur-c.ss.pos;
+    for(let s=1;s<c.ss.size;s++){const j=first+(c.ss.pos+s)%c.ss.size,x=cards[j];if(x&&!(x.entry&&x.entry.done)){setTimeout(()=>goTo(j,true),300);break}}}
 }
 function toggleDone(c){
   if(!c.entry||!c.entry.sets.length){toast('Aggiungi almeno una serie');return}

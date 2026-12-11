@@ -1,7 +1,7 @@
 // Service worker di Ferro: rende l'app installabile e utilizzabile offline.
 // Strategia: risponde dalla cache (veloce/offline) e aggiorna la cache in background,
 // così una nuova versione pubblicata arriva al successivo avvio dell'app.
-const CACHE = 'ferro-v8';
+const CACHE = 'ferro-v9';
 // Le immagini degli esercizi (circa 6 MB) stanno in una cache separata che non si svuota a ogni rilascio:
 // si scaricano una volta sola. Cambiare IMG_CACHE solo se si sostituiscono immagini esistenti.
 const IMG_CACHE = 'ferro-img-v1';

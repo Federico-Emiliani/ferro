@@ -39,6 +39,7 @@ Le specifiche complete, le priorità e il piano a fasi sono in **`docs/SPEC.md`*
 - `tests/dati.spec.js`: migrazione v1 → v2 (`tests/fixtures/backup-v1.json`), anche di un allenamento lasciato aperto e da import; scadenza del timer; funzionamento offline.
 - `tests/diario.spec.js`: calendario, modifica dei giorni passati e ricalcolo dei record, recupero di allenamenti (orologio fissato al 10/12/2026).
 - `tests/esercizi.spec.js`: migrazione v2 → v3, scheda esercizio, ricerca nel selettore, editor ed eliminazione degli esercizi personali, immagini e visore, foto personali e backup.
+- `tests/superset.spec.js`: superset nel programma (unione, sigle, recupero) e in allenamento (alternanza automatica, timer manuale).
 - `tests/sw.spec.js`: fallisce se un file statico manca in `ASSETS`.
 - Ogni test fallisce se in console compaiono errori.
 - Prima di ogni commit: test verdi.
