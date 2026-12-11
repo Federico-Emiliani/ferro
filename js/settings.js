@@ -1,6 +1,6 @@
 // Impostazioni, backup (export/import JSON), installazione e cancellazione dati.
 import { $, rel, toast } from './util.js';
-import { S, VERSION, SCHEMA, setState, fresh, migrate, normalize, save, logged, setCount } from './store.js';
+import { S, VERSION, SCHEMA, setState, fresh, migrate, normalize, save, logged, setCount, allExercises } from './store.js';
 import { ui, render, openSheet, closeSheet } from './ui.js';
 import { unwake } from './timer.js';
 
@@ -12,7 +12,7 @@ export function openSettings(){const st=S.settings,tg=(k,l)=>`<label class="setr
   <button class="btn wide" data-a="export">⬇ Esporta backup</button><button class="btn wide ghost" data-a="import">⬆ Importa backup</button>
   ${ui.installEvt?`<h3>App</h3><button class="btn wide acc" data-a="install">Installa sul telefono</button>`:''}
   <h3>Zona pericolosa</h3><button class="btn wide danger" data-a="wipe">Cancella tutti i dati</button>
-  <p class="mut sm center">Ferro v${VERSION} · ${logged().length} allenamenti · ${S.exercises.length} esercizi</p>`)}
+  <p class="mut sm center">Ferro v${VERSION} · ${logged().length} allenamenti · ${allExercises().length} esercizi</p>`)}
 function doExport(){
   const data=JSON.stringify({...S,timer:null},null,1),name='ferro-backup-'+new Date().toISOString().slice(0,10)+'.json';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();

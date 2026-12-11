@@ -13,12 +13,12 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v2.2)
+## 2. Stato attuale (v3.0)
 
-Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `diary`, `progress`, `charts`, `settings`) e `data/exercises.js`. Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
+Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `diary`, `exercise`, `progress`, `charts`, `settings`), `data/exercises.js` (libreria) e `data/exercise-info.js` (istruzioni). Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
 
 - **programma unico** diviso in giorni, ognuno con esercizi, obiettivo (`4x6-8`), recupero (mm:ss) e nota (F1);
-- schermata Allena con barra dei giorni, tab **Libero** e **card a scorrimento** con pallini (F2). Per ora l'anteprima è l'iniziale dell'esercizio, colorata per gruppo muscolare; ⓘ apre le ultime sessioni dell'esercizio;
+- schermata Allena con barra dei giorni, tab **Libero** e **card a scorrimento** con pallini (F2). Per ora l'anteprima è l'iniziale dell'esercizio, colorata per gruppo muscolare, con i muscoli principali sotto il nome;
 - serie aggiunte con **+**, precompilate dall'ultima sessione, modificabili o eliminabili con un tocco (F3);
 - **✓ per esercizio**: salva da sola, passa alla card successiva e segnala i record (F4);
 - timer avviato dal badge del recupero; −15/+15/Salta, suono, vibrazione, notifica (F5);
@@ -27,9 +27,11 @@ Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `
 - record (1RM stimato con Epley) ricalcolati su tutto lo storico a ogni modifica;
 - progressi: allenamenti per settimana; 1RM, carico max, volume e ripetizioni max per esercizio; elenco record;
 - impostazioni e backup JSON (l'import accetta anche i backup v1);
-- libreria di circa 45 esercizi in italiano, divisi per gruppo muscolare.
+- **libreria di 140 esercizi** in italiano con gruppo, attrezzo e muscoli principali/secondari/accessori; il selettore cerca per nome, muscolo e attrezzo;
+- **scheda esercizio** (F6), da ⓘ nella card, dal Diario e da Progressi: schema muscolare fronte/retro, istruzioni in sei sezioni (scritte per 34 esercizi), storico con record, grafico del 1RM e sessioni;
+- **esercizi personali** modificabili: nome, gruppo, attrezzo, muscoli (toccandoli sullo schema o nell'elenco) e testi.
 
-I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 2). Il passaggio dalla v1 alla v2 è automatico. Prima di migrare, l'app salva i dati v1 originali in `ferro.v1.backup`. **Le versioni nuove devono migrare i dati senza perderli.**
+I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 3). Le migrazioni v1 → v2 → v3 sono automatiche. Prima di migrare, l'app salva i dati originali in `ferro.v<versione>.backup` (`ferro.v1.backup`, `ferro.v2.backup`). Dalla v3 gli esercizi della libreria sono collegati per codice fisso (slug): gli aggiornamenti della libreria arrivano anche agli esercizi già usati. **Le versioni nuove devono migrare i dati senza perderli.**
 
 ## 3. Funzioni richieste
 
@@ -115,7 +117,7 @@ Restano i grafici attuali. Lo storico per esercizio (F6.3) riusa gli stessi comp
 |---|---|---|
 | **Immagini degli esercizi** | **Workout Guide** di Bryl Lim, github.com/bryllim/workout-guide (pacchetto npm `@bryllim/workout-guide`): 302 esercizi, 3 fotogrammi coerenti ciascuno, SVG 512×512 a sfondo trasparente | **CC BY-SA 4.0**: citare l'autore (Bryl Lim, ed Everkinetic per le pose originali) in `docs/CREDITS.md` e in una schermata "Crediti" dell'app. Le immagini modificate (es. ricolorate per il tema scuro) restano CC BY-SA 4.0. Testo di attribuzione esatto da prendere da `ATTRIBUTION.md` / `LICENSES.md` del progetto |
 | Immagini alternative o aggiuntive | Everkinetic, github.com/everkinetic/data (CC BY-SA 4.0); wger.de (licenza indicata per ogni immagine, quasi sempre CC BY-SA) | Stessi obblighi di attribuzione |
-| Elenco esercizi, muscoli principali e secondari, istruzioni | **free-exercise-db** (github.com/yuhonas/free-exercise-db), circa 870 esercizi | Dati in pubblico dominio (Unlicense). **Le sue immagini NON vanno usate**: il curatore ne dichiara origine e licenza sconosciute |
+| Elenco esercizi, muscoli principali e secondari, istruzioni | **Scelta della Fase 3: dati scritti per Ferro** (decisione 21). Alternativa non usata: **free-exercise-db** (github.com/yuhonas/free-exercise-db), circa 870 esercizi | Dati in pubblico dominio (Unlicense). **Le sue immagini NON vanno usate**: il curatore ne dichiara origine e licenza sconosciute |
 | Schema muscolare | SVG del corpo (fronte/retro) disegnato per l'app, con le zone colorabili per ruolo | Nessun vincolo |
 | Testi della scheda Informazioni | Scritti ex novo in italiano, a partire dagli esercizi del programma di Federico | Nessun vincolo |
 
@@ -139,7 +141,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | 0 ✅ | Repository GitHub, GitHub Pages, codice suddiviso in moduli, test automatico del flusso principale (Playwright, viewport Android) | App online, installata sul telefono |
 | 1 ✅ | F1 + F2 + F3 + F4 + F5, con migrazione dei dati v1 | Allenamento in stile Wellness in cloud |
 | 2 ✅ | F7 Diario con calendario | Calendario degli esercizi svolti |
-| 3 | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
+| 3 🔄 | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare (implementata, in prova sul telefono) | Dettaglio esercizio completo |
 | 4 | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
 | 5 | Extra P3 | — |
 
@@ -176,5 +178,13 @@ Prese il 10/12/2026 (Fase 2):
 18. A una data passata si può aggiungere un singolo esercizio oppure tutti gli esercizi di un giorno del programma.
 19. Ciò che si aggiunge a una data passata va nell'allenamento scelto: un giorno del programma oppure Libero. Le sessioni create nel passato hanno orario 12:00.
 20. Un esercizio è record se il suo 1RM stimato supera il migliore delle sessioni **precedenti**. I record si ricalcolano su tutto lo storico a ogni modifica.
+
+Prese l'11/12/2026 (Fase 3):
+21. Libreria di 140 esercizi con dati (nomi, attrezzi, muscoli) e testi scritti per Ferro, senza fonti esterne (vedi `docs/CREDITS.md`).
+22. Testi delle sei sezioni scritti per gli esercizi del programma e i 32 più comuni; per gli altri compare "Testo non ancora disponibile".
+23. Schema dati v3: esercizi della libreria collegati per slug; quelli non riconosciuti diventano personali e modificabili. La migrazione è stata provata sul backup reale del 10/12/2026 (46 esercizi su 46 collegati, storico invariato).
+24. La scheda Immagini resta nascosta fino alla Fase 4.
+25. Nelle card della schermata Allena compaiono i muscoli principali.
+26. Editor degli esercizi personali in questa fase, senza foto (arriva nella Fase 4).
 
 Aperte: nessuna. Annotare qui le prossime.

@@ -63,7 +63,7 @@ function openEntry(sid,eid){
   const [s,e]=findEntry(sid,eid);if(!e)return;
   const n=e.sets.length,q=prevSets(e.exId,s.id,s.start)[n]||(n?e.sets[n-1]:null);
   ui.dDraft={reps:q&&q.reps!=null?String(q.reps):'',kg:q?fmt(q.kg):''};
-  openSheet(`<div class="sheet-h">${thumb(e.exId)}<b>${esc(exName(e.exId))}</b><button class="icon" data-a="closeSheet" aria-label="Chiudi">✕</button></div>
+  openSheet(`<div class="sheet-h">${thumb(e.exId)}<b>${esc(exName(e.exId))}</b><button class="icon" data-a="exOpen" data-id="${e.exId}" aria-label="Scheda esercizio">ⓘ</button><button class="icon" data-a="closeSheet" aria-label="Chiudi">✕</button></div>
   <div class="mut sm">${cap(dF(s.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${esc(s.name)}</div>
   <ol class="sets">${e.sets.map((x,j)=>`<li><button class="setline" data-a="dSet" data-s="${s.id}" data-e="${e.id}" data-j="${j}"><span class="mut">${ord(j)}</span><b>${setTxt(x)}</b><span class="mut">✎</span></button></li>`).join('')}</ol>
   <div class="addform"><label>Rip<input id="dReps" inputmode="numeric" autocomplete="off" value="${esc(ui.dDraft.reps)}"></label><label>kg<input id="dKg" inputmode="decimal" autocomplete="off" value="${esc(ui.dDraft.kg)}"></label><button class="btn acc" data-a="dAddSet" data-s="${s.id}" data-e="${e.id}">+ Serie</button></div>

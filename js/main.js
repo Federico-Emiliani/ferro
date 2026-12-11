@@ -7,16 +7,19 @@ import { actions as trainActions } from './train.js';
 import { actions as programActions } from './program.js';
 import { actions as diaryActions } from './diary.js';
 import { actions as progressActions } from './progress.js';
+import { actions as exerciseActions } from './exercise.js';
 import { doImport, actions as settingsActions } from './settings.js';
 
 /* ============ eventi ============ */
-const A = {...uiActions, ...timerActions, ...trainActions, ...programActions, ...diaryActions, ...progressActions, ...settingsActions};
+const A = {...uiActions, ...timerActions, ...trainActions, ...programActions, ...diaryActions, ...progressActions, ...exerciseActions, ...settingsActions};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f)f(b.dataset,b,e)});
 document.addEventListener('pointerdown',unlockAudio,{passive:true});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.add){ui.addDraft[t.dataset.add]=t.value}
   else if(t.dataset.df&&ui.editDay){if(t.dataset.df==='name')ui.editDay.name=t.value;else ui.editDay.items[+t.dataset.k][t.dataset.df]=t.value}
+  else if(t.dataset.xf&&ui.exDraft){ui.exDraft[t.dataset.xf]=t.value}
+  else if(t.dataset.xi&&ui.exDraft){ui.exDraft.info[t.dataset.xi]=t.value}
   else if(t.id==='pq'){ui.pickQ=t.value;renderPick();const n=$('#nxn');if(n)n.value=t.value}
 });
 document.addEventListener('change',async e=>{const t=e.target,c=t.dataset.c;

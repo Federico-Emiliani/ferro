@@ -27,6 +27,7 @@ export function vProgress(){
     if(b>best.v)best={v:b,t:s.start,set:bs};if(m>maxKg.v)maxKg={v:m,t:s.start};if(v>bestVol.v)bestVol={v,t:s.start}});
   const M={e1rm:['Massimale stimato','kg'],max:['Carico max','kg'],vol:['Volume','kg'],reps:['Ripetizioni max','rip']};
   h+=`<div class="card"><label class="lbl" for="pex">Esercizio</label><select id="pex" class="inp" data-c="progEx">${exs.map(id=>`<option value="${id}"${id===progEx?' selected':''}>${esc(exName(id))} (${freq[id]})</option>`).join('')}</select>
+   <button class="btn sm ghost" style="margin-top:8px" data-a="exOpen" data-id="${progEx}">ⓘ Scheda esercizio</button>
    <div class="chips">${Object.entries(M).map(([k,[l]])=>`<button class="chip${k===progMetric?' on':''}" data-a="metric" data-v="${k}">${l}</button>`).join('')}</div>
    ${lineChart(pts,M[progMetric][1])}
    <div class="recs"><div><b>${fmt(Math.round(best.v*10)/10)} kg</b><span>1RM stimato${best.set?` (${fmt(best.set.kg)}×${best.set.reps})`:''}</span></div><div><b>${fmt(maxKg.v)} kg</b><span>carico massimo</span></div><div><b>${fmtInt(bestVol.v)} kg</b><span>volume migliore</span></div><div><b>${freq[progEx]}</b><span>sessioni</span></div></div>

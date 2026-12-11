@@ -1,0 +1,97 @@
+// Fase 3: libreria esercizi, migrazione v2 → v3, scheda esercizio (F6), schema muscolare, esercizi personali.
+import { test, expect, seed, tab, card } from './helpers.js';
+
+const T0 = new Date('2026-12-01T18:00:00+01:00').getTime();
+/** Dati v2 come quelli sul telefono prima della Fase 3: due esercizi della libreria e uno creato a mano. */
+const V2 = JSON.stringify({
+  v: 2,
+  exercises: [{ id: 'x1', name: 'Chest press', group: 'Petto' }, { id: 'x2', name: 'Rematore bilanciere', group: 'Schiena' }, { id: 'x3', name: 'Mio esercizio', group: 'Altro' }],
+  program: { days: [{ id: 'd1', name: 'Scheda A', items: [{ id: 'i1', exId: 'x1', target: '4x8-10', rest: 90, note: '' }, { id: 'i2', exId: 'x3', target: '3x12', rest: 60, note: '' }] }] },
+  sessions: [
+    { id: 's1', dayId: 'd1', name: 'Scheda A', start: T0, end: T0, prs: [], entries: [{ id: 'e1', exId: 'x1', itemId: 'i1', done: true, sets: [{ kg: 50, reps: 10 }, { kg: 55, reps: 8 }] }] },
+    { id: 's2', dayId: 'd1', name: 'Scheda A', start: T0 + 3 * 864e5, end: T0 + 3 * 864e5, prs: ['x1'], entries: [{ id: 'e2', exId: 'x1', itemId: 'i1', done: true, sets: [{ kg: 60, reps: 6 }, { kg: 50, reps: 12 }] }] }
+  ],
+  timer: null,
+  settings: { rest: 90, lastExport: 0 }
+});
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-10T10:00:00+01:00') });
+  await seed(page, V2);
+  await page.goto('./');
+});
+
+test('migrazione v2 → v3: esercizi collegati alla libreria, storico intatto, copia di sicurezza', async ({ page }) => {
+  await expect(card(page, 0).locator('.xname')).toHaveText('1. Chest press');
+  await expect(card(page, 0)).toContainText('Petto · Pettorali');
+  const { d, bak } = await page.evaluate(() => ({ d: JSON.parse(localStorage.getItem('ferro.v1')), bak: localStorage.getItem('ferro.v2.backup') }));
+  expect(bak).toBe(V2);
+  expect(d.v).toBe(3);
+  expect(d.exercises.map(x => [x.id, x.slug ?? null, !!x.custom])).toEqual([['x1', 'chest-press', false], ['x2', 'rematore-bilanciere', false], ['x3', null, true]]);
+  const old = JSON.parse(V2);
+  expect(d.sessions.map(s => s.entries.map(e => [e.exId, e.sets]))).toEqual(old.sessions.map(s => s.entries.map(e => [e.exId, e.sets])));
+  expect(d.program).toEqual(old.program);
+  // un secondo avvio non tocca la copia
+  await page.reload();
+  expect(await page.evaluate(() => localStorage.getItem('ferro.v2.backup'))).toBe(V2);
+});
+
+test('scheda esercizio: muscoli, istruzioni e storico personale', async ({ page }) => {
+  await card(page, 0).locator('.badges [data-a="info"]').click();
+  const sheet = page.locator('#sheetPanel');
+  await expect(sheet.locator('.sheet-h b')).toHaveText('Chest press');
+  await expect(sheet).toContainText('Petto · Macchina');
+  await expect(sheet).toContainText('Obiettivo 4x8-10 · recupero 01:30');
+  // pettorali principali: una zona per lato nella vista frontale
+  await expect(sheet.locator('.body .mz.p[data-m="pet"]')).toHaveCount(2);
+  await expect(sheet.locator('.body .mz.s[data-m="tri"]')).toHaveCount(2);
+  await expect(sheet.locator('.mleg')).toHaveText([/Principali\s*Pettorali/, /Secondari\s*Deltoidi anteriori, Tricipiti/]);
+  await expect(sheet.locator('h3')).toHaveText(['Posizione iniziale', 'Movimento', 'Scopo', 'Respirazione', 'Consigli', 'Errori comuni']);
+
+  await sheet.locator('[data-a="exTab"][data-v="hist"]').click();
+  await expect(sheet.locator('.recs')).toContainText('60 kg');       // peso massimo
+  await expect(sheet.locator('.recs')).toContainText('12 rip');      // ripetizioni massime
+  await expect(sheet.locator('.recs')).toContainText('72 kg');       // 1RM stimato 60×6 = 72
+  await expect(sheet.locator('svg.chart')).toHaveCount(1);
+  await expect(sheet.locator('.hsess')).toHaveCount(2);
+  await expect(sheet.locator('.hsess').first()).toContainText('1ª serie: 6 rip × 60 kg');
+
+  // anche dal Diario e da Progressi
+  await sheet.locator('[data-a="closeSheet"]').click();
+  await tab(page, 'progress');
+  await page.locator('[data-a="exOpen"]').click();
+  await expect(sheet.locator('.sheet-h b')).toHaveText('Chest press');
+});
+
+test('selettore: ricerca per muscolo e attrezzo, primo uso di un esercizio della libreria', async ({ page }) => {
+  await page.locator('[data-a="extraAdd"]').click();
+  await page.locator('#pq').fill('femorali macchina');
+  await expect(page.locator('.pitem .pn')).toHaveText(['Hip thrust alla macchina', 'Leg curl', 'Leg curl seduto', 'Leg press']);
+  await page.locator('#pq').fill('kettlebell');
+  await expect(page.locator('.pitem .pn')).toHaveText(['Kettlebell swing']);
+  await page.locator('.pitem').first().click();
+  await expect(card(page, 2).locator('.xname')).toHaveText('3. Kettlebell swing');
+  const ex = await page.evaluate(() => JSON.parse(localStorage.getItem('ferro.v1')).exercises.filter(x => x.slug === 'kettlebell-swing'));
+  expect(ex).toHaveLength(1);
+});
+
+test('esercizio personale: muscoli dallo schema e testi', async ({ page }) => {
+  await card(page, 1).locator('.badges [data-a="info"]').click();
+  const sheet = page.locator('#sheetPanel');
+  await expect(sheet).toContainText('Altro · esercizio personale');
+  await expect(sheet).toContainText('Testo non ancora disponibile');
+  await sheet.locator('[data-a="exEdit"]').click();
+  await sheet.locator('[data-xf="equip"]').selectOption('Cavi');
+  await sheet.locator('.mchip[data-m="glu"]').click();                   // principale
+  await sheet.locator('.body .mz[data-m="fem"]').first().click();        // principale…
+  await sheet.locator('.mchip[data-m="fem"]').click();                   // …poi secondario
+  await expect(sheet.locator('.body .mz.s[data-m="fem"]')).toHaveCount(2);
+  await sheet.locator('[data-xi="move"]').fill('Porta indietro la gamba contro la resistenza del cavo.');
+  await sheet.locator('[data-a="exSave"]').click();
+  await expect(page.locator('#toast')).toHaveText('Esercizio salvato');
+  await expect(sheet).toContainText('Altro · Cavi · esercizio personale');
+  await expect(sheet.locator('.mleg')).toHaveText([/Principali\s*Glutei/, /Secondari\s*Femorali/]);
+  await expect(sheet.locator('h3')).toHaveText(['Movimento']);
+  await sheet.locator('[data-a="closeSheet"]').click();
+  await expect(card(page, 1)).toContainText('Altro · Glutei');
+});

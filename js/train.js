@@ -1,7 +1,8 @@
 // Schermata "Allena": barra dei giorni, card degli esercizi a scorrimento orizzontale,
 // serie registrate con "+", spunta per esercizio completato, timer dal badge del recupero.
-import { $, esc, uid, num, fmt, dF, mmss, toast } from './util.js';
-import { S, FREE, save, exObj, exName, dayById, setCount, todaySession, prevSets, recomputePRs, logged } from './store.js';
+import { $, esc, uid, num, fmt, mmss, toast } from './util.js';
+import { S, FREE, save, exObj, exName, dayById, setCount, todaySession, prevSets, recomputePRs, muscleNames } from './store.js';
+import { openExercise } from './exercise.js';
 import { ui, render, openSheet, closeSheet, openPicker } from './ui.js';
 import { startTimer } from './timer.js';
 
@@ -70,7 +71,7 @@ function card(c,i,n){
   const k=esc(c.key);
   let h=`<article class="xcard${done?' done':''}" data-k="${k}">
   <div class="xhead"><button class="thumb" data-a="info" data-k="${k}" style="--g:${GROUP_COLORS[ex.group]||GROUP_COLORS.Altro}" aria-label="Dettaglio esercizio">${esc(ex.name.charAt(0))}</button>
-   <div class="grow"><div class="mut sm">${i+1} di ${n}${c.extra?' · extra':''}</div><b class="xname">${i+1}. ${esc(ex.name)}</b><div class="mut sm">${esc(ex.group)}</div></div>
+   <div class="grow"><div class="mut sm">${i+1} di ${n}${c.extra?' · extra':''}</div><b class="xname">${i+1}. ${esc(ex.name)}</b><div class="mut sm">${esc([ex.group,...muscleNames(ex,'p')].join(' · '))}</div></div>
    <button class="tick${done?' on':''}" data-a="done" data-k="${k}" aria-label="${done?'Togli la spunta':'Esercizio completato'}">✓</button></div>
   <div class="badges">${c.target?`<span class="pill">🎯 ${esc(c.target)}</span>`:''}<button class="pill acc" data-a="rest" data-k="${k}" aria-label="Avvia il recupero">⏱ ${mmss(c.rest)}</button><button class="pill info" data-a="info" data-k="${k}" aria-label="Dettaglio">ⓘ</button></div>`;
   if(c.item)h+=`<button class="note${c.note?'':' empty'}" data-a="note" data-k="${k}">${c.note?esc(c.note):'+ Aggiungi una nota'}</button>`;
@@ -116,14 +117,9 @@ function toggleDone(c){
   if(next>=0)setTimeout(()=>goTo(next,true),350);
 }
 function openInfo(c){
-  const ex=exObj(c.exId)||{name:exName(c.exId),group:'Altro'};
-  const hist=logged().filter(s=>s.entries.some(e=>e.exId===c.exId)).slice(-5).reverse();
-  openSheet(`<div class="sheet-h"><b>${esc(ex.name)}</b><button class="icon" data-a="closeSheet" aria-label="Chiudi">✕</button></div>
-  <div class="mut sm">${esc(ex.group)}${c.target?' · obiettivo '+esc(c.target):''} · recupero ${mmss(c.rest)}</div>
-  ${c.note?`<p class="notebox">${esc(c.note)}</p>`:''}
-  <h3>Ultime sessioni</h3>${hist.length?hist.map(s=>`<div class="hsess"><div class="mut sm">${dF(s.start,{weekday:'short',day:'numeric',month:'short'})} · ${esc(s.name)}</div><ul class="setlist">${s.entries.filter(e=>e.exId===c.exId).flatMap(e=>e.sets).map((x,j)=>`<li><span class="mut">${ord(j)}:</span> ${setTxt(x)}</li>`).join('')}</ul></div>`).join(''):'<p class="mut">Nessuna sessione registrata.</p>'}
-  ${c.extra?`<button class="btn wide danger" style="margin-top:14px" data-a="extraDel" data-k="${esc(c.key)}">Rimuovi dall'allenamento di oggi</button>`:''}
-  <p class="mut sm">Immagini, muscoli e istruzioni arriveranno nelle prossime versioni.</p>`);
+  openExercise(c.exId,{
+    head:`<div class="mut sm">${c.target?'Obiettivo '+esc(c.target)+' · ':''}recupero ${mmss(c.rest)}</div>${c.note?`<p class="notebox">${esc(c.note)}</p>`:''}`,
+    foot:c.extra?`<button class="btn wide danger" style="margin-top:14px" data-a="extraDel" data-k="${esc(c.key)}">Rimuovi dall'allenamento di oggi</button>`:''});
 }
 
 export const actions = {

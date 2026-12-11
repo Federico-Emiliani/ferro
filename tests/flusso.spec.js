@@ -160,7 +160,7 @@ test('flusso principale completo', async ({ page, dialogs }) => {
   expect(download.suggestedFilename()).toMatch(/^ferro-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const file = await download.path();
   const backup = JSON.parse(readFileSync(file, 'utf8'));
-  expect(backup.v).toBe(2);
+  expect(backup.v).toBe(3);
   expect(backup.sessions).toHaveLength(2);
   expect(backup.program.days).toHaveLength(2);
   await expect(sheet).toContainText('Ultimo: oggi');
