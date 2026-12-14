@@ -214,8 +214,20 @@ details.newex .inp,details.newex .btn{margin-top:8px}
 .ssedit{border-left:4px solid var(--acc)}
 .pill.ssnext{color:var(--acc);flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:44px;text-align:left}
 .xcard.ss .badges{flex-wrap:nowrap}
-.sslink{display:block;width:100%;min-height:44px;margin:-4px 0 10px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--mut);font-size:14px;font-weight:650}
-.sslink.on{border-style:solid;border-color:var(--accb);color:var(--acc);background:color-mix(in srgb,var(--accf) 22%,transparent)}
+button.sstag{border:0;font:inherit;font-size:12px;font-weight:700;min-height:0;cursor:pointer}
+.xhead button.sstag{padding:3px 8px}
+.pill.ssbtn{color:var(--acc);padding:0 13px}
+.ssrow{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ssrow .lbl{margin:0 6px 0 0}
+.sschip{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--mut);font-weight:700;font-size:15px}
+.sschip.on{border-color:var(--accb);background:color-mix(in srgb,var(--accf) 30%,transparent);color:var(--acc)}
+.sspick{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.sspick label{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.sspick input{width:22px;height:22px;accent-color:var(--accf)}
+.daytab .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e8735a;color:#fff;font-size:13px;margin-left:4px}
+.pfrom{margin:-2px 0 8px}
+.postbox{margin:4px 0 8px;padding:10px 12px;border-radius:12px;background:var(--card2);color:var(--mut);font-weight:650}
+.xcard.post{opacity:.75}
 .dgrp{display:inline-flex;position:relative;margin:0 3px}
 .dgrp::after{content:'';position:absolute;left:8px;right:8px;bottom:2px;height:2px;border-radius:2px;background:var(--acc)}
 .ssli{border-left:3px solid var(--acc);padding-left:6px !important}

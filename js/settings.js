@@ -14,10 +14,10 @@ export function openSettings(){const st=S.settings,tg=(k,l)=>`<label class="setr
   ${ui.installEvt?`<h3>App</h3><button class="btn wide acc" data-a="install">Installa sul telefono</button>`:''}
   <h3>Zona pericolosa</h3><button class="btn wide danger" data-a="wipe">Cancella tutti i dati</button>
   <button class="btn wide ghost" style="margin-top:14px" data-a="credits">Crediti e licenze</button>
-  <p class="mut sm center">Ferro v${VERSION} · ${logged().length} allenamenti · ${allExercises().length} esercizi</p>`)}
+  <p class="mut sm center">Acciaio nero v${VERSION} · ${logged().length} allenamenti · ${allExercises().length} esercizi</p>`)}
 async function doExport(){
   let photos={};try{photos=await exportPhotos()}catch(e){}
-  const data=JSON.stringify({...S,timer:null,...(Object.keys(photos).length?{photos}:{})},null,1),name='ferro-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  const data=JSON.stringify({...S,timer:null,...(Object.keys(photos).length?{photos}:{})},null,1),name='acciaio-nero-backup-'+new Date().toISOString().slice(0,10)+'.json';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);S.settings.lastExport=Date.now();save();toast('Backup esportato');if(!$('#sheet').hidden)openSettings();else render();
 }
@@ -25,7 +25,7 @@ export async function doImport(file){
   let d;
   try{d=JSON.parse(await file.text());
     if(!d||!Array.isArray(d.exercises)||!Array.isArray(d.sessions)||!(Array.isArray(d.templates)||(d.program&&Array.isArray(d.program.days))))throw 0;
-    if(d.v>SCHEMA){toast('Backup creato da una versione più recente di Ferro');return}
+    if(d.v>SCHEMA){toast('Backup creato da una versione più recente di Acciaio nero');return}
     d=migrate(d); // i backup v1 vengono convertiti come i dati sul telefono
   }catch(e){toast('File di backup non valido');return}
   if(!confirm(`Il backup contiene ${d.sessions.filter(s=>setCount(s)).length} allenamenti e ${d.program.days.length} giorni di programma.\nSostituire TUTTI i dati attuali?`))return;
@@ -38,7 +38,7 @@ export const actions = {
   credits:()=>openSheet(`<div class="sheet-h"><button class="icon" data-a="settings" aria-label="Indietro">‹</button><b class="grow">Crediti e licenze</b><button class="icon" data-a="closeSheet" aria-label="Chiudi">✕</button></div>
   <h3>Disegni degli esercizi</h3><p class="itxt">Workout Guide, creato da <b>Bryl Lim</b> (bryllim.com), github.com/bryllim/workout-guide. Parte delle pose originali deriva da <b>Everkinetic</b> (github.com/everkinetic/data).</p>
   <p class="itxt">Licenza <b>Creative Commons Attribuzione – Condividi allo stesso modo 4.0</b> (CC BY-SA 4.0): creativecommons.org/licenses/by-sa/4.0/deed.it. Le immagini sono usate senza modifiche, scegliendo per ogni esercizio i fotogrammi della posizione iniziale e finale.</p>
-  <h3>Testi, dati e schema muscolare</h3><p class="itxt">Scritti e disegnati per Ferro.</p>
+  <h3>Testi, dati e schema muscolare</h3><p class="itxt">Scritti e disegnati per Acciaio nero.</p>
   <h3>Foto degli esercizi personali</h3><p class="itxt">Restano solo su questo telefono e nei backup.</p>`),
   export:()=>doExport(),
   import:()=>$('#impf').click(),

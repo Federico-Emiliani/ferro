@@ -1,28 +1,34 @@
 // Stato dell'app e persistenza in localStorage.
-// La chiave resta "ferro.v1"; la versione dello schema è in S.v (attuale: 3).
+// La chiave resta "ferro.v1"; la versione dello schema è in S.v (attuale: 4).
 // Ogni modifica allo schema richiede una migrazione versionata, testata su un backup v1 reale (vedi CLAUDE.md).
 //
-// Schema v3:
+// Schema v4:
 //   exercises: esercizi usati o creati dall'utente. Gli id non cambiano mai (lo storico vi fa riferimento).
 //     - collegati alla libreria: {id, slug, name, group}: nome, gruppo, attrezzo, muscoli e testi arrivano
 //       da data/exercises.js e data/exercise-info.js (name e group restano come riserva);
 //     - personali: {id, custom:true, name, group, equip, muscles:{p,s,a}, info:{start,move,goal,breath,tips,errors}}.
 //     Gli esercizi della libreria mai usati non sono nei dati: vengono aggiunti al primo uso (ensureEx).
-//   program:   {days: [{id, name, items: [{id, exId, target:'4x6-8', rest: secondi, note, link?}]}]}
-//              link: true = in superset con l'esercizio successivo (campo facoltativo, dalla v4.1)
+//   program:   {days: [{id, name, items: [{id, exId, target:'4x6-8', rest: secondi, note, ss?}]}]}
+//              ss: lettera del superset ('A', 'B'…): gli esercizi del giorno con la stessa lettera sono in superset
+//              (v3 aveva link:true = unito al successivo)
 //   sessions:  [{id, dayId (null = allenamento libero), name, start, end, prs:[exId],
-//                entries: [{id, exId, itemId?, extra?, rest?, done, doneAt?, sets: [{kg, reps, t?}]}]}]
+//                entries: [{id, exId, itemId?, pendId?, extra?, postponed?, rest?, done, doneAt?, sets: [{kg, reps, t?}]}],
+//                ss?: {chiave card: lettera o ''} superset cambiati solo per quell'allenamento,
+//                scanned?: true = già esaminata per gli esercizi in sospeso}]
+//              dayId P0 ('p0') = Palestra 0. pendId: esercizio in sospeso svolto; postponed: rimandato a Palestra 0.
+//   pending:   esercizi in sospeso (Palestra 0): [{id, exId, dayId, itemId, date, target, rest, note, sets: serie già fatte}]
 //   timer, settings
 import { uid, toast, e1rm, num, dayStart } from './util.js';
 import { LIBRARY, LIB, MUSCLES, slugify } from '../data/exercises.js';
 import { INFO } from '../data/exercise-info.js';
 
-export const KEY = 'ferro.v1', SCHEMA = 3, VERSION = '4.2';
+export const KEY = 'ferro.v1', SCHEMA = 4, VERSION = '5.0';
 /** Copia dei dati grezzi presa prima di migrare dalla versione v (ferro.v1.backup, ferro.v2.backup…). */
 export const backupKey = v => `ferro.v${v}.backup`;
 export const FREE = 'free'; // chiave UI della tab "Libero"
+export const P0 = 'p0', P0_NAME = 'Palestra 0'; // esercizi in sospeso da recuperare
 export const DEF_SETTINGS = {rest:90,sound:true,vibrate:true,wake:true,notify:false,lastExport:0};
-export const fresh = () => ({v:SCHEMA,exercises:[],program:{days:[]},sessions:[],timer:null,settings:{...DEF_SETTINGS}});
+export const fresh = () => ({v:SCHEMA,exercises:[],program:{days:[]},sessions:[],pending:[],timer:null,settings:{...DEF_SETTINGS}});
 
 /** Stato corrente. Gli altri moduli lo leggono e lo modificano; per sostituirlo per intero usare setState(). */
 export let S;
@@ -53,10 +59,22 @@ export function v2to3(d){
     return l?{...x,slug:l.slug}:{...x,custom:true,equip:x.equip||'',muscles:x.muscles||{p:[],s:[],a:[]},info:x.info||{}}});
   return {...d,v:3,exercises};
 }
+/** v3 → v4: superset da "unito al successivo" a lettere di gruppo; elenco degli esercizi in sospeso (Palestra 0).
+ *  Gli allenamenti già passati non generano esercizi in sospeso. */
+export function v3to4(d){
+  const days=((d.program&&d.program.days)||[]).map(day=>{let g=0,prev=false;
+    const items=(day.items||[]).map(it=>{const {link,...rest}=it;const inGroup=link||prev;
+      const out=inGroup?{...rest,ss:String.fromCharCode(65+g%26)}:rest;if(prev&&!link)g++;prev=!!link;return out});
+    return {...day,items}});
+  const today=dayStart(Date.now());
+  const sessions=(d.sessions||[]).map(s=>s.start<today?{...s,scanned:true}:s);
+  return {...d,v:4,program:{...(d.program||{}),days},sessions,pending:d.pending||[]};
+}
 /** Porta qualsiasi versione precedente allo schema attuale. */
 export function migrate(d){
   if(!d.v||d.v<2)d=v1to2(d);
   if(d.v<3)d=v2to3(d);
+  if(d.v<4)d=v3to4(d);
   return d;
 }
 
@@ -67,7 +85,9 @@ export function normalize(){
   S.program.days.forEach(d=>{d.items=d.items||[];d.items.forEach(it=>{it.id=it.id||uid()})});
   S.sessions=(S.sessions||[]).sort((a,b)=>a.start-b.start);
   S.sessions.forEach(s=>{s.prs=s.prs||[];s.entries=s.entries||[];s.entries.forEach(e=>{e.id=e.id||uid();e.sets=e.sets||[]})});
+  S.pending=Array.isArray(S.pending)?S.pending:[];
   delete S.active;delete S.templates;
+  scanPending();
 }
 export function load(){
   let raw=null,d=null;try{raw=localStorage.getItem(KEY);d=JSON.parse(raw||'null')}catch(e){}
@@ -114,14 +134,57 @@ export const isToday = t => dayStart(t)===dayStart(Date.now());
 export const setCount = s => s.entries.reduce((n,e)=>n+e.sets.length,0);
 export const vol = s => s.entries.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+(x.kg||0)*(x.reps||0),0),0);
 
-/** Gruppi superset di un elenco di esercizi del programma: per ogni posizione null oppure
- *  {g: indice del gruppo, label: 'A'…, pos: posizione nel gruppo da 0, size: numero di esercizi}. */
-export function supersets(items){
-  const out=items.map(()=>null);let g=0;
-  for(let i=0;i<items.length;){let j=i;while(j<items.length-1&&items[j].link)j++;
-    if(j>i){for(let k=i;k<=j;k++)out[k]={g,label:String.fromCharCode(65+g%26),pos:k-i,size:j-i+1};g++}
-    i=j+1}
-  return out;
+/** Gruppi superset da un elenco di lettere (una per esercizio, '' = nessuna): per ogni posizione null oppure
+ *  {label: 'A'…, pos: posizione nel gruppo da 0, size: numero di esercizi}. Un gruppo vale solo con almeno 2 esercizi. */
+export function ssGroups(letters){
+  const cnt={},seen={};letters.forEach(l=>{if(l)cnt[l]=(cnt[l]||0)+1});
+  return letters.map(l=>l&&cnt[l]>1?{label:l,pos:(seen[l]=(seen[l]??-1)+1),size:cnt[l]}:null);
+}
+export const supersets = items => ssGroups(items.map(it=>it.ss||''));
+export const SS_LETTERS = 'ABCD'.split('');
+
+/* ============ esercizi in sospeso (Palestra 0) ============ */
+/** Serie previste dall'obiettivo: "4x8-10" → 4, "10-8-6-10" → 4; altrimenti 1. */
+export function plannedSets(target){
+  const t=String(target||'').trim(),m=t.match(/^(\d+)\s*[x×]/i);
+  if(m)return +m[1];
+  if(/^\d+(\s*-\s*\d+)+$/.test(t))return t.split('-').length;
+  return 1;
+}
+/** Esercizio del programma rimasto da fare: nessuna serie, oppure non spuntato e con meno serie del previsto. */
+export const leftover = (item,e) => !e||(!e.done&&!e.postponed&&e.sets.length<plannedSets(item.target));
+/** Esercizi in sospeso ancora validi: escono quando lo stesso giorno del programma viene rifatto. */
+export const activePending = () => (S.pending||[]).filter(p=>!S.sessions.some(s=>s.dayId===p.dayId&&dayStart(s.start)>dayStart(p.date)&&setCount(s)>0));
+/** Voce dell'allenamento per un esercizio del programma (stesso criterio delle card). */
+export function entryForItem(s,it,used=new Set()){
+  const e=s.entries.find(e=>!used.has(e)&&e.itemId===it.id)||s.entries.find(e=>!used.has(e)&&!e.itemId&&!e.extra&&!e.pendId&&e.exId===it.exId);
+  if(e)used.add(e);return e||null;
+}
+export function newPending(s,it,e){
+  return {id:uid(),exId:it.exId,dayId:s.dayId,itemId:it.id,date:s.start,target:it.target,rest:+it.rest||S.settings.rest,note:it.note||'', // da solo, anche se nel superset non aveva recupero
+    sets:e?e.sets.length:0};
+}
+/** Esamina gli allenamenti dei giorni passati non ancora esaminati (una volta sola ciascuno). */
+export function scanPending(){
+  if(!S||!Array.isArray(S.pending))return;
+  const today=dayStart(Date.now());let changed=false;
+  for(const s of S.sessions){
+    if(s.scanned||s.start>=today)continue;
+    s.scanned=true;changed=true;
+    if(s.dayId===P0){
+      // svolti in Palestra 0: escono se completati o con tutte le serie previste
+      s.entries.forEach(e=>{const p=e.pendId&&S.pending.find(p=>p.id===e.pendId);
+        if(p&&(e.done||e.sets.length>=plannedSets(p.target)))S.pending=S.pending.filter(x=>x!==p)});
+      continue;
+    }
+    const day=dayById(s.dayId);if(!day||!setCount(s))continue;
+    // rifatto lo stesso giorno: i suoi vecchi esercizi in sospeso escono
+    S.pending=S.pending.filter(p=>!(p.dayId===s.dayId&&dayStart(p.date)<dayStart(s.start)));
+    const used=new Set();
+    day.items.forEach(it=>{const e=entryForItem(s,it,used);
+      if(leftover(it,e)&&!S.pending.some(p=>p.itemId===it.id&&dayStart(p.date)===dayStart(s.start)))S.pending.push(newPending(s,it,e))});
+  }
+  if(changed)save();
 }
 /** Sessioni con almeno una serie, con i soli esercizi che hanno serie (per storico e progressi). */
 export const logged = () => S.sessions.filter(s=>setCount(s)>0).map(s=>({...s,entries:s.entries.filter(e=>e.sets.length)}));
@@ -132,7 +195,7 @@ export function sessionOn(t,key,create){
   const dayId=key===FREE?null:key,d0=dayStart(t);
   let s=S.sessions.find(x=>(x.dayId??null)===dayId&&dayStart(x.start)===d0);
   if(!s&&create){const now=Date.now(),start=d0===dayStart(now)?now:d0+12*3600e3;
-    s={id:uid(),dayId,name:dayId?(dayById(dayId)||{name:'Allenamento'}).name:'Allenamento libero',start,end:start,entries:[],prs:[]};
+    s={id:uid(),dayId,name:dayId===P0?P0_NAME:dayId?(dayById(dayId)||{name:'Allenamento'}).name:'Allenamento libero',start,end:start,entries:[],prs:[]};
     S.sessions.push(s);S.sessions.sort((a,b)=>a.start-b.start)}
   return s;
 }

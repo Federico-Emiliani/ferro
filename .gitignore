@@ -3,6 +3,7 @@ docs/riferimento/
 
 # Backup personali esportati dall'app
 ferro-backup-*.json
+acciaio-nero-backup-*.json
 
 # Sistema / editor
 Thumbs.db

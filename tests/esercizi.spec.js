@@ -27,7 +27,7 @@ test('migrazione v2 → v3: esercizi collegati alla libreria, storico intatto, c
   await expect(card(page, 0)).toContainText('Petto · Pettorali');
   const { d, bak } = await page.evaluate(() => ({ d: JSON.parse(localStorage.getItem('ferro.v1')), bak: localStorage.getItem('ferro.v2.backup') }));
   expect(bak).toBe(V2);
-  expect(d.v).toBe(3);
+  expect(d.v).toBe(4);
   expect(d.exercises.map(x => [x.id, x.slug ?? null, !!x.custom])).toEqual([['x1', 'chest-press', false], ['x2', 'rematore-bilanciere', false], ['x3', null, true]]);
   const old = JSON.parse(V2);
   expect(d.sessions.map(s => s.entries.map(e => [e.exId, e.sets]))).toEqual(old.sessions.map(s => s.entries.map(e => [e.exId, e.sets])));
@@ -117,7 +117,7 @@ test('eliminazione di un esercizio personale, anche dal programma e dal diario',
 });
 
 // un'immagine qualsiasi del repository, usata come "foto" scattata col telefono
-const PNG = readFileSync(new URL('../icons/apple-180.png', import.meta.url));
+const PNG = readFileSync(new URL('../icons/apple-180-v2.png', import.meta.url));
 
 test('immagini: posizione iniziale e finale, anteprime e visore', async ({ page }) => {
   // anteprima nella card al posto dell'iniziale

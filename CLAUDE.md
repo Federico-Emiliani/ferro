@@ -1,7 +1,7 @@
-# Ferro – istruzioni per Claude Code
+# Acciaio nero (ex Ferro) – istruzioni per Claude Code
 
 ## Progetto
-PWA personale per la palestra di Federico, usata su Android (Chrome, app installata).
+PWA personale per la palestra di Federico, chiamata **Acciaio nero** dalla v5.0 (repository, indirizzo, chiave dei dati e nomi tecnici restano "ferro"), usata su Android (Chrome, app installata).
 Le specifiche complete, le priorità e il piano a fasi sono in **`docs/SPEC.md`**: leggilo prima di ogni lavoro e aggiornalo quando cambia qualcosa.
 
 ## Chi la usa e come lavorare con lui
@@ -12,7 +12,7 @@ Le specifiche complete, le priorità e il piano a fasi sono in **`docs/SPEC.md`*
 
 ## Stack e vincoli
 - HTML, CSS e JavaScript vanilla, senza framework e senza build. Moduli ES nativi (`<script type="module">`).
-- Nessun backend. Dati in `localStorage`, chiave `ferro.v1` (schema v3 in `S.v`, descritto in testa a `js/store.js`; prima di ogni migrazione copia dei dati originali in `ferro.v<versione>.backup`). Se diventano pesanti (immagini) si valuta IndexedDB.
+- Nessun backend. Dati in `localStorage`, chiave `ferro.v1` (schema v4 in `S.v`, descritto in testa a `js/store.js`; prima di ogni migrazione copia dei dati originali in `ferro.v<versione>.backup`). Se diventano pesanti (immagini) si valuta IndexedDB.
 - **Mai perdere i dati dell'utente**: ogni modifica allo schema richiede una migrazione versionata (`S.v`) testata su un backup v1 reale.
 - Offline obbligatorio: ogni nuovo file statico va aggiunto ad `ASSETS` in `sw.js`, e **a ogni rilascio va incrementata `CACHE`** (`ferro-v1` → `ferro-v2` …).
 - UI in italiano, tema scuro, uso con una mano: pulsanti ≥ 44 px, `inputmode` numerico per kg e ripetizioni.
@@ -39,7 +39,7 @@ Le specifiche complete, le priorità e il piano a fasi sono in **`docs/SPEC.md`*
 - `tests/dati.spec.js`: migrazione v1 → v2 (`tests/fixtures/backup-v1.json`), anche di un allenamento lasciato aperto e da import; scadenza del timer; funzionamento offline.
 - `tests/diario.spec.js`: calendario, modifica dei giorni passati e ricalcolo dei record, recupero di allenamenti (orologio fissato al 10/12/2026).
 - `tests/esercizi.spec.js`: migrazione v2 → v3, scheda esercizio, ricerca nel selettore, editor ed eliminazione degli esercizi personali, immagini e visore, foto personali (anche per gli esercizi della libreria senza disegni) e backup, testi predefiniti.
-- `tests/superset.spec.js`: superset nel programma (unione, sigle, recupero) e in allenamento (alternanza automatica, timer manuale).
+- `tests/superset.spec.js`: migrazione v3 → v4, superset a lettere nel programma e solo per oggi in allenamento (card accostate, alternanza, timer manuale), Palestra 0 (esercizi in sospeso, rinvio, recupero, uscita; orologio fissato).
 - `tests/sw.spec.js`: fallisce se un file statico manca in `ASSETS`.
 - Ogni test fallisce se in console compaiono errori.
 - Prima di ogni commit: test verdi.

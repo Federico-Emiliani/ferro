@@ -157,10 +157,10 @@ test('flusso principale completo', async ({ page, dialogs }) => {
   // --- export backup ---
   await page.locator('header [data-a="settings"]').click();
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-a="export"]').click()]);
-  expect(download.suggestedFilename()).toMatch(/^ferro-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^acciaio-nero-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const file = await download.path();
   const backup = JSON.parse(readFileSync(file, 'utf8'));
-  expect(backup.v).toBe(3);
+  expect(backup.v).toBe(4);
   expect(backup.sessions).toHaveLength(2);
   expect(backup.program.days).toHaveLength(2);
   await expect(sheet).toContainText('Ultimo: oggi');

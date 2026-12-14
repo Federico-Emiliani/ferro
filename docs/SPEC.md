@@ -1,7 +1,9 @@
-# Ferro – Specifiche funzionali
+# Acciaio nero (ex Ferro) – Specifiche funzionali
 
 Documento di riferimento per lo sviluppo. Aggiornarlo quando si decide o si cambia qualcosa.
-Ultimo aggiornamento: 10 dicembre 2026 (Fase 1).
+Ultimo aggiornamento: 14 dicembre 2026 (Fase 6, v5.0).
+
+Dalla v5.0 l'app si chiama **Acciaio nero**. Repository, indirizzo (`/ferro/`), chiave dei dati (`ferro.v1`) e nomi tecnici restano "ferro".
 
 ## 1. Obiettivo e contesto
 
@@ -13,7 +15,7 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v4.2)
+## 2. Stato attuale (v5.0)
 
 Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `diary`, `exercise`, `progress`, `charts`, `settings`), `data/exercises.js` (libreria) e `data/exercise-info.js` (istruzioni). Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
 
@@ -32,7 +34,8 @@ Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `
 - **esercizi personali** modificabili: nome, gruppo, attrezzo, muscoli (toccandoli sullo schema o nell'elenco) e testi; si possono eliminare (vengono tolti anche dal programma e dal diario, con conferma).
 - **immagini delle posizioni iniziale e finale** (F6, Fase 4) per 124 esercizi su 140, nella sezione "Esecuzione" della scheda, ingrandibili con un tocco; anteprima dell'esercizio nelle card, nel Diario e nel selettore; schermata "Crediti e licenze" nelle impostazioni;
 - **foto personali** (inizio e fine) per gli esercizi creati dall'utente, salvate in IndexedDB e incluse nel backup.
-- **superset** (Fase 5): nel programma due o più esercizi consecutivi si uniscono con 🔗 (sigle A1, A2…); recupero solo sull'ultimo del gruppo; in allenamento card marcate, pallini raggruppati, passaggio automatico all'esercizio successivo del gruppo dopo ogni serie (salta quelli completati); timer sempre manuale.
+- **superset** a lettere (Fase 5, esteso nella Fase 6): nel programma ogni esercizio può avere una lettera A–D; quelli con la stessa lettera sono in superset anche se non consecutivi, nell'ordine della scheda; recupero solo sull'ultimo del gruppo. In allenamento le card del gruppo sono accostate, pallini raggruppati, passaggio automatico al successivo del gruppo dopo ogni serie (salta i completati); timer sempre manuale. Dal pulsante 🔗 della card (o dall'etichetta "Superset A") si cambiano i superset **solo per l'allenamento di oggi**;
+- **Palestra 0** (Fase 6): esercizi in sospeso da recuperare, in una scheda speciale prima di Palestra 1, visibile solo quando serve, con il numero degli esercizi. Ci finiscono in automatico, dal giorno dopo, gli esercizi di un allenamento iniziato rimasti senza serie o non spuntati con meno serie del previsto, e a mano con "⏭ Rimanda a Palestra 0" (dalla scheda ⓘ). Escono quando vengono fatti lì (spunta o tutte le serie), quando si scartano, o quando si rifà lo stesso giorno del programma;
 - **foto personali anche per gli esercizi della libreria senza disegni** (v4.2), ad esempio le macchine della propria palestra.
 
 I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 3). Le migrazioni v1 → v2 → v3 sono automatiche. Prima di migrare, l'app salva i dati originali in `ferro.v<versione>.backup` (`ferro.v1.backup`, `ferro.v2.backup`). Dalla v3 gli esercizi della libreria sono collegati per codice fisso (slug): gli aggiornamenti della libreria arrivano anche agli esercizi già usati. **Le versioni nuove devono migrare i dati senza perderli.**
@@ -148,6 +151,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | 3 ✅ | Database esercizi esteso + F6 (Informazioni e Storico) + schema muscolare | Dettaglio esercizio completo |
 | 4 ✅ | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
 | 5 ✅ | Extra P3: solo il superset | Superset nel programma e nell'allenamento |
+| 6 🔄 | Superset liberi e per oggi, Palestra 0, nome "Acciaio nero" (v5.0, in prova sul telefono) | Recupero degli esercizi saltati |
 
 Ogni fase si chiude con: test superati, deploy, prova sul telefono, aggiornamento di questo documento.
 
@@ -217,5 +221,13 @@ Prese l'11/12/2026 (rifiniture, v4.2):
 43. Descrizioni: prima i 13 esercizi delle schede di Federico, poi il resto della libreria a gruppi. Testi scritti da zero per Ferro.
 44. Esercizi personali: i campi di testo vuoti mostrano il testo predefinito cercato con lo slug del nome in `data/exercise-info.js`; quello scritto dall'utente ha la precedenza. Nessuna modifica ai dati.
 45. Foto dell'utente anche per gli esercizi della libreria che non hanno disegni; dove ci sono i disegni si usano solo quelli.
+
+Prese il 14/12/2026 (Fase 6, v5.0):
+46. Superset con lettere di gruppo (A–D) invece di "unito al successivo": anche non consecutivi, eseguiti nell'ordine della scheda. Una lettera usata da un solo esercizio non forma un superset.
+47. In Allena i superset si cambiano **solo per l'allenamento di oggi** (campo `ss` della sessione); il programma non cambia. Le card del gruppo vengono accostate.
+48. Palestra 0: in automatico vanno gli esercizi senza serie e anche quelli **a metà** (non spuntati e con meno serie di quelle previste dall'obiettivo: "4x8-10" → 4, "10-8-6-10" → 4; obiettivo non leggibile → 1). Un esercizio spuntato o con tutte le serie non ci va. Un giorno non allenato non genera nulla.
+49. Uscita da Palestra 0: fatto lì, scartato, o rifatto lo stesso giorno del programma. Recupero: quello della scheda, o quello predefinito se nel superset era vuoto.
+50. Schema v4 (migrazione da v3 con copia in `ferro.v3.backup`): `ss` sugli esercizi del programma al posto di `link`; `S.pending`; sulle sessioni `ss` e `scanned`; sulle voci `pendId` e `postponed`. Gli allenamenti già passati al momento della migrazione non generano esercizi in sospeso.
+51. Nome "Acciaio nero". Icone rinominate (`-v2`) per costringere Android ad aggiornare l'icona dell'app installata.
 
 Aperte: nessuna. Annotare qui le prossime.

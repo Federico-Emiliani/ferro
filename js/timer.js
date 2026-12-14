@@ -9,7 +9,7 @@ function timerDone(){S.timer=null;save();renderTimer();unwake();const st=S.setti
   if(st.vibrate&&navigator.vibrate)navigator.vibrate([400,150,400,150,400]);
   if(st.sound)beep();
   if(st.notify&&document.visibilityState!=='visible'&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)
-    navigator.serviceWorker.ready.then(r=>r.showNotification('Recupero finito 💪',{body:'Pronto per la prossima serie',tag:'ferro-rest',renotify:true,vibrate:[400,150,400],icon:'icons/icon-192.png'})).catch(()=>{});
+    navigator.serviceWorker.ready.then(r=>r.showNotification('Recupero finito 💪',{body:'Pronto per la prossima serie',tag:'ferro-rest',renotify:true,vibrate:[400,150,400],icon:'icons/icon-192-v2.png'})).catch(()=>{});
   toast('Recupero finito! 💪');
 }
 

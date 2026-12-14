@@ -1,7 +1,7 @@
 // Service worker di Ferro: rende l'app installabile e utilizzabile offline.
 // Strategia: risponde dalla cache (veloce/offline) e aggiorna la cache in background,
 // così una nuova versione pubblicata arriva al successivo avvio dell'app.
-const CACHE = 'ferro-v10';
+const CACHE = 'ferro-v11';
 // Le immagini degli esercizi (circa 6 MB) stanno in una cache separata che non si svuota a ogni rilascio:
 // si scaricano una volta sola. Cambiare IMG_CACHE solo se si sostituiscono immagini esistenti.
 const IMG_CACHE = 'ferro-img-v1';
@@ -24,10 +24,10 @@ const ASSETS = [
   './js/settings.js',
   './data/exercises.js', './data/exercise-info.js', './data/images.js',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/maskable-512.png',
-  './icons/apple-180.png'
+  './icons/icon-192-v2.png',
+  './icons/icon-512-v2.png',
+  './icons/maskable-512-v2.png',
+  './icons/apple-180-v2.png'
 ];
 
 self.addEventListener('install', e => {
