@@ -348,6 +348,70 @@ export const INFO = {
     tips: 'Piedi più in basso sulla pedana = più quadricipiti; più in alto = più glutei. Ginocchia nella direzione delle punte.',
     errors: 'Talloni che si sollevano; ginocchia che cedono verso l\'interno; schiena che si stacca dall\'appoggio; discesa a metà.'
   },
+  'croci-ai-cavi-dal-basso': {
+    start: 'In piedi al centro dei cavi con le carrucole in basso, una maniglia per mano, un piede leggermente avanti. Braccia aperte verso il basso, gomiti leggermente piegati, petto in fuori.',
+    move: 'Porta le mani in avanti e verso l\'alto con un arco, fino a farle incontrare all\'altezza del petto o poco sopra. Torna lentamente fino a sentire l\'allungamento del petto.',
+    goal: 'Isolare i pettorali, soprattutto la parte alta, con una tensione continua per tutto il movimento.',
+    breath: 'Espira mentre chiudi, inspira mentre apri.',
+    tips: 'L\'angolo dei gomiti resta fisso. Stringi il petto per un secondo nel punto più alto.',
+    errors: 'Carico eccessivo che trasforma il gesto in una spinta; spalle che salgono verso le orecchie; busto che oscilla.'
+  },
+  'chest-press-inclinata': {
+    start: 'Regola il sedile in modo che le maniglie siano all\'altezza della parte alta del petto. Schiena appoggiata, piedi a terra, scapole addotte e basse.',
+    move: 'Spingi le maniglie in avanti e verso l\'alto fino a braccia quasi tese. Torna lentamente finché senti il petto allungarsi.',
+    goal: 'Allenare la parte alta dei pettorali e i deltoidi anteriori con una traiettoria guidata.',
+    breath: 'Espira durante la spinta, inspira durante il ritorno.',
+    tips: 'Gomiti a circa 45-60° dal busto. Mantieni il petto alto per tutta la serie.',
+    errors: 'Sedile troppo basso, che sposta il lavoro sulle spalle; schiena che si stacca; bloccare di scatto i gomiti.'
+  },
+  'dip-alla-panca': {
+    start: 'Mani sul bordo della panca alla larghezza delle spalle, dita in avanti, glutei appena davanti alla panca. Gambe distese, oppure piegate per facilitare.',
+    move: 'Scendi piegando i gomiti all\'indietro fino a circa 90°, tenendo la schiena vicina alla panca. Spingi con i palmi fino a braccia tese.',
+    goal: 'Allenare i tricipiti a corpo libero, con l\'aiuto di petto e deltoidi anteriori.',
+    breath: 'Inspira in discesa, espira in spinta.',
+    tips: 'Regola la difficoltà con le gambe: piegate è più facile, distese o con i piedi rialzati più difficile. Nelle serie al massimo fermati quando la tecnica peggiora.',
+    errors: 'Scendere troppo, con stress sulle spalle; gomiti che si aprono di lato; allontanare i glutei dalla panca; spalle verso le orecchie.'
+  },
+  'leg-curl-seduto': {
+    start: 'Seduto con la schiena appoggiata, ginocchia in linea con il perno della macchina. Rullo appena sopra i talloni e blocco ben fermo sulle cosce.',
+    move: 'Porta i talloni verso il basso e indietro piegando le ginocchia il più possibile. Torna lentamente fino a gambe quasi distese.',
+    goal: 'Isolare i femorali in posizione allungata, perché l\'anca è flessa.',
+    breath: 'Espira mentre pieghi le ginocchia, inspira nel ritorno.',
+    tips: 'Controlla il ritorno in 2-3 secondi e tieni la schiena contro lo schienale.',
+    errors: 'Ginocchia non allineate al perno; bacino che scivola in avanti; ritorno veloce; movimento incompleto.'
+  },
+  'hip-thrust-alla-macchina': {
+    start: 'Schiena contro l\'appoggio, cuscinetto o cintura sulle anche. Piedi alla larghezza delle anche, posizionati in modo che in alto le tibie siano verticali.',
+    move: 'Spingi con i talloni e solleva il bacino finché busto e cosce sono in linea. Stringi i glutei per un secondo e scendi in controllo.',
+    goal: 'Allenare i glutei con carichi alti e una traiettoria stabile; lavorano anche i femorali.',
+    breath: 'Inspira in discesa, espira mentre sali.',
+    tips: 'Mento leggermente verso il petto e costole basse: il movimento viene dalle anche, non dalla schiena.',
+    errors: 'Inarcare la schiena in alto; spingere sulle punte; fermarsi prima dell\'estensione completa; ginocchia che cedono verso l\'interno.'
+  },
+  'shoulder-press-alla-macchina': {
+    start: 'Regola il sedile in modo che le maniglie siano all\'altezza delle spalle. Schiena appoggiata, piedi a terra, addome contratto.',
+    move: 'Spingi le maniglie verso l\'alto fino a braccia quasi tese. Scendi lentamente fino all\'altezza delle spalle.',
+    goal: 'Sviluppare i deltoidi, soprattutto anteriori, e i tricipiti con un movimento guidato.',
+    breath: 'Espira durante la spinta, inspira in discesa.',
+    tips: 'Gomiti leggermente davanti al busto e polsi dritti sopra i gomiti.',
+    errors: 'Inarcare la schiena per spingere di più; sollevare le spalle verso le orecchie; bloccare di scatto i gomiti; discesa a metà.'
+  },
+  'high-row': {
+    start: 'Seduto con il petto contro l\'appoggio, se c\'è, e le cosce bloccate. Afferra le maniglie in alto davanti a te con le braccia distese.',
+    move: 'Tira le maniglie verso il basso e indietro portando i gomiti verso i fianchi e avvicinando le scapole. Torna lentamente fino a braccia distese.',
+    goal: 'Allenare i dorsali con una tirata dall\'alto in diagonale; lavorano anche romboidi, deltoidi posteriori e bicipiti.',
+    breath: 'Espira durante la tirata, inspira nel ritorno.',
+    tips: 'Inizia abbassando le scapole, poi tira con i gomiti. Tieni la contrazione per un secondo.',
+    errors: 'Slanciarsi indietro con il busto; tirare solo con le braccia; spalle verso le orecchie; ritorno senza controllo.'
+  },
+  'riscaldamento': {
+    start: 'Qualche minuto di attività leggera, poi il circuito di mobilità sul tappetino. L\'elenco degli esercizi e delle ripetizioni è nella nota della card.',
+    move: 'Cat cow: a quattro zampe, alterna schiena inarcata e schiena arrotondata. Circonduzione delle spalle: cerchi ampi e lenti. 90/90 shin box: seduto con le gambe piegate a 90°, ruota le ginocchia da un lato all\'altro. Ankle rocker: in affondo, porta il ginocchio oltre la punta del piede tenendo il tallone a terra.',
+    goal: 'Alzare la temperatura e preparare colonna, spalle, anche e caviglie agli esercizi.',
+    breath: 'Lenta e regolare, senza trattenere il fiato.',
+    tips: 'Movimenti lenti e controllati, aumentando l\'ampiezza un po\' alla volta. Poi fai una serie leggera del primo esercizio con i pesi.',
+    errors: 'Saltarlo per guadagnare tempo; rimbalzare a fine movimento; forzare fino al dolore.'
+  },
   // Testi predefiniti per esercizi personali, cercati con lo slug del nome (vedi resolveEx in js/store.js)
   'leg-raise-su-panca-inclinata': {
     start: 'Sdraiato sulla panca inclinata con la testa in alto, mani aggrappate alla panca dietro la testa. Gambe distese o con le ginocchia leggermente piegate.',

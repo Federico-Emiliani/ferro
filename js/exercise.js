@@ -102,7 +102,7 @@ export function openExercise(id,opt){
   openSheet(h+(o.foot||''));
 }
 function infoTab(ex){
-  let h=execSection(ex)+'<h3>Muscoli</h3>'+bodySVG(ex.muscles)+legend(ex.muscles);
+  let h=ex.check?'':execSection(ex)+'<h3>Muscoli</h3>'+bodySVG(ex.muscles)+legend(ex.muscles);
   const txt=INFO_FIELDS.filter(([k])=>ex.info[k]);
   h+=txt.length?txt.map(([k,l])=>`<h3>${l}</h3><p class="itxt">${esc(ex.info[k])}</p>`).join('')
     :`<p class="mut">Testo non ancora disponibile.${ex.custom?' Puoi scriverlo con "Modifica esercizio".':''}</p>`;
@@ -152,11 +152,13 @@ export const actions = {
   exEdit:()=>{const x=S.exercises.find(e=>e.id===ui.exId);if(!x||!x.custom)return;const r=exObj(x.id);
     ui.exDraft={name:r.name,group:r.group,equip:r.equip||'',muscles:{p:[...r.muscles.p],s:[...r.muscles.s],a:[...r.muscles.a]},info:{...r.info}};openEditor()},
   exDel:()=>{const x=S.exercises.find(e=>e.id===ui.exId);if(!x||!x.custom)return;
-    const items=S.program.days.reduce((n,d)=>n+d.items.filter(i=>i.exId===x.id).length,0);
+    const allDays=[...S.program.days,...S.archive.flatMap(a=>a.days)];
+    const items=allDays.reduce((n,d)=>n+d.items.filter(i=>i.exId===x.id).length,0);
     const ent=S.sessions.flatMap(s=>s.entries.filter(e=>e.exId===x.id)),sets=ent.reduce((n,e)=>n+e.sets.length,0);
-    const msg=[`Eliminare definitivamente "${x.name}"?`,items?`Verrà tolto da ${items} ${items>1?'giorni':'giorno'} del programma.`:'',sets?`${sets>1?'Verranno cancellate':'Verrà cancellata'} ${sets} serie ${sets>1?'registrate':'registrata'} nel diario.`:''].filter(Boolean).join('\n');
+    const msg=[`Eliminare definitivamente "${x.name}"?`,items?`Verrà tolto da ${items} ${items>1?'giorni':'giorno'} delle schede (attuale e archiviate).`:'',sets?`${sets>1?'Verranno cancellate':'Verrà cancellata'} ${sets} serie ${sets>1?'registrate':'registrata'} nel diario.`:''].filter(Boolean).join('\n');
     if(!confirm(msg))return;
-    S.program.days.forEach(d=>{d.items=d.items.filter(i=>i.exId!==x.id)});
+    allDays.forEach(d=>{d.items=d.items.filter(i=>i.exId!==x.id)});
+    S.pending=S.pending.filter(p=>p.exId!==x.id);
     S.sessions.forEach(s=>{s.entries=s.entries.filter(e=>e.exId!==x.id)});
     S.sessions=S.sessions.filter(s=>s.entries.length);
     S.exercises=S.exercises.filter(e=>e!==x);delPhotosOf(x.id).catch(()=>{});

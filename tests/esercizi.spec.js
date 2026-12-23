@@ -27,11 +27,11 @@ test('migrazione v2 → v3: esercizi collegati alla libreria, storico intatto, c
   await expect(card(page, 0)).toContainText('Petto · Pettorali');
   const { d, bak } = await page.evaluate(() => ({ d: JSON.parse(localStorage.getItem('ferro.v1')), bak: localStorage.getItem('ferro.v2.backup') }));
   expect(bak).toBe(V2);
-  expect(d.v).toBe(4);
+  expect(d.v).toBe(5);
   expect(d.exercises.map(x => [x.id, x.slug ?? null, !!x.custom])).toEqual([['x1', 'chest-press', false], ['x2', 'rematore-bilanciere', false], ['x3', null, true]]);
   const old = JSON.parse(V2);
   expect(d.sessions.map(s => s.entries.map(e => [e.exId, e.sets]))).toEqual(old.sessions.map(s => s.entries.map(e => [e.exId, e.sets])));
-  expect(d.program).toEqual(old.program);
+  expect(d.program).toEqual({ name: '', ...old.program });
   // un secondo avvio non tocca la copia
   await page.reload();
   expect(await page.evaluate(() => localStorage.getItem('ferro.v2.backup'))).toBe(V2);
@@ -104,7 +104,7 @@ test('eliminazione di un esercizio personale, anche dal programma e dal diario',
   await card(page, 1).locator('[data-a="addSave"]').click();
   await card(page, 1).locator('.badges [data-a="info"]').click();
   await page.locator('#sheetPanel [data-a="exDel"]').click();
-  expect(dialogs.at(-1)).toBe('Eliminare definitivamente "Mio esercizio"?\nVerrà tolto da 1 giorno del programma.\nVerrà cancellata 1 serie registrata nel diario.');
+  expect(dialogs.at(-1)).toBe('Eliminare definitivamente "Mio esercizio"?\nVerrà tolto da 1 giorno delle schede (attuale e archiviate).\nVerrà cancellata 1 serie registrata nel diario.');
   await expect(page.locator('#toast')).toHaveText('Esercizio eliminato');
   await expect(page.locator('.xcard')).toHaveCount(1);
   const d = await page.evaluate(() => JSON.parse(localStorage.getItem('ferro.v1')));

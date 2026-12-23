@@ -1,7 +1,7 @@
 // Schermata "Allena": barra dei giorni, card degli esercizi a scorrimento orizzontale,
 // serie registrate con "+", spunta per esercizio completato, timer dal badge del recupero.
 import { $, esc, uid, num, fmt, mmss, toast, dF, dayStart } from './util.js';
-import { S, FREE, P0, P0_NAME, save, exObj, exName, dayById, setCount, todaySession, prevSets, recomputePRs, muscleNames, ssGroups, SS_LETTERS, activePending, entryForItem, newPending, scanPending } from './store.js';
+import { S, FREE, P0, P0_NAME, save, exObj, exName, dayById, anyDay, isCheck, setCount, todaySession, prevSets, recomputePRs, muscleNames, ssGroups, SS_LETTERS, activePending, entryForItem, newPending, scanPending } from './store.js';
 import { openExercise, thumbIn } from './exercise.js';
 import { ui, render, openSheet, closeSheet, openPicker } from './ui.js';
 import { startTimer } from './timer.js';
@@ -81,17 +81,18 @@ function card(c,i,n){
   const e=c.entry,sets=e?e.sets:[],done=!!(e&&e.done),ex=exObj(c.exId)||{name:exName(c.exId),group:'Altro'};
   const s=todaySession(ui.day,false),prev=prevSets(c.exId,s&&s.id);
   const k=esc(c.key);
-  const ss=c.ss,mid=ss&&ss.pos<ss.size-1,nextC=mid?cardsFor(ui.day)[i+1]:null,post=!!(e&&e.postponed),p=c.pend;
+  const ss=c.ss,mid=ss&&ss.pos<ss.size-1,nextC=mid?cardsFor(ui.day)[i+1]:null,post=!!(e&&e.postponed),p=c.pend,chk=isCheck(c.exId);
   let h=`<article class="xcard${done?' done':''}${ss?' ss':''}${post?' post':''}" data-k="${k}">
   <div class="xhead"><button class="thumb" data-a="info" data-k="${k}" style="--g:${GROUP_COLORS[ex.group]||GROUP_COLORS.Altro}" aria-label="Dettaglio esercizio">${thumbIn(ex)}</button>
    <div class="grow"><div class="mut sm">${i+1} di ${n}${c.extra?' · extra':''}${ss?` · <button class="sstag" data-a="ssOpen" data-k="${k}">Superset ${ss.label} · ${ss.pos+1} di ${ss.size}</button>`:''}</div><b class="xname">${i+1}. ${esc(ex.name)}</b><div class="mut sm">${esc([ex.group,...muscleNames(ex,'p')].join(' · '))}</div></div>
    <button class="tick${done?' on':''}" data-a="done" data-k="${k}" aria-label="${done?'Togli la spunta':'Esercizio completato'}">✓</button></div>
-  <div class="badges">${c.target?`<span class="pill">🎯 ${esc(c.target)}</span>`:''}${mid?`<button class="pill ssnext" data-a="dot" data-i="${i+1}" aria-label="Esercizio successivo del superset">🔗 poi ${esc(exName(nextC.exId))}</button>`:`<button class="pill acc" data-a="rest" data-k="${k}" aria-label="Avvia il recupero">⏱ ${mmss(c.rest)}</button>`}${ss||n<2?'':`<button class="pill ssbtn" data-a="ssOpen" data-k="${k}" aria-label="Superset per oggi">🔗</button>`}<button class="pill info" data-a="info" data-k="${k}" aria-label="Dettaglio">ⓘ</button></div>`;
-  if(p)h+=`<div class="mut sm pfrom">da ${esc((dayById(p.dayId)||{name:'?'}).name)} · ${dF(p.date,{weekday:'short',day:'numeric',month:'numeric'})}${p.sets?` · ${p.sets} ${p.sets>1?'serie fatte':'serie fatta'}`:''}</div>${c.note?`<p class="notebox">${esc(c.note)}</p>`:''}`;
+  <div class="badges">${c.target?`<span class="pill">🎯 ${esc(c.target)}</span>`:''}${c.rest||!(mid||chk)?`<button class="pill acc" data-a="rest" data-k="${k}" aria-label="Avvia il recupero">⏱ ${mmss(c.rest)}</button>`:''}${ss||chk||n<2?'':`<button class="pill ssbtn" data-a="ssOpen" data-k="${k}" aria-label="Superset per oggi">🔗</button>`}${mid?`<button class="pill ssnext${c.rest?' row2':''}" data-a="dot" data-i="${i+1}" aria-label="Esercizio successivo del superset">🔗 poi ${esc(exName(nextC.exId))}</button>`:''}<button class="pill info" data-a="info" data-k="${k}" aria-label="Dettaglio">ⓘ</button></div>`;
+  if(p)h+=`<div class="mut sm pfrom">da ${esc((anyDay(p.dayId)||S.sessions.find(x=>x.dayId===p.dayId)||{name:'?'}).name)} · ${dF(p.date,{weekday:'short',day:'numeric',month:'numeric'})}${p.sets?` · ${p.sets} ${p.sets>1?'serie fatte':'serie fatta'}`:''}</div>${c.note?`<p class="notebox">${esc(c.note)}</p>`:''}`;
   if(post)h+=`<div class="postbox">⏭ Rimandato a ${P0_NAME}</div>`;
   if(c.item)h+=`<button class="note${c.note?'':' empty'}" data-a="note" data-k="${k}">${c.note?esc(c.note):'+ Aggiungi una nota'}</button>`;
   h+=`<ol class="sets">${sets.map((x,j)=>`<li><button class="setline" data-a="editSet" data-k="${k}" data-j="${j}"><span class="mut">${ord(j)}</span><b>${setTxt(x)}</b><span class="mut">✎</span></button></li>`).join('')}</ol>`;
   if(prev.length)h+=`<div class="mut sm last">Ultima volta: ${prev.map(x=>`${x.reps}×${x.kg!=null?fmt(x.kg):'c.l.'}`).join(' · ')}</div>`;
+  if(chk)return h+`</article>`; // solo spunta
   if(ui.adding===c.key)h+=`<div class="addform"><label>Rip<input data-add="reps" inputmode="numeric" enterkeyhint="next" autocomplete="off" value="${esc(ui.addDraft.reps)}"></label><label>kg<input data-add="kg" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(ui.addDraft.kg)}"></label><button class="btn acc" data-a="addSave" data-k="${k}">Aggiungi</button><button class="icon" data-a="addCancel" aria-label="Annulla">✕</button></div>`;
   else h+=`<button class="btn wide addset" data-a="addOpen" data-k="${k}">+ Serie</button>`;
   return h+`</article>`;
@@ -124,9 +125,10 @@ function addSave(c){
     for(let s=1;s<c.ss.size;s++){const j=first+(c.ss.pos+s)%c.ss.size,x=cards[j];if(x&&!(x.entry&&x.entry.done)){setTimeout(()=>goTo(j,true),300);break}}}
 }
 function toggleDone(c){
-  if(!c.entry||!c.entry.sets.length){toast('Aggiungi almeno una serie');return}
-  const e=c.entry,s=todaySession(ui.day,false);
-  if(e.done){e.done=false;delete e.doneAt;recomputePRs();save();render();return}
+  const chk=isCheck(c.exId);
+  if(!chk&&(!c.entry||!c.entry.sets.length)){toast('Aggiungi almeno una serie');return}
+  const e=entryFor(c),s=todaySession(ui.day,false);
+  if(e.done){e.done=false;delete e.doneAt;tidy();recomputePRs();save();render();return}
   e.done=true;e.doneAt=Date.now();recomputePRs();
   toast(s.prs.includes(e.exId)?'🏆 Nuovo record!':'Esercizio completato ✓');
   save();render();
@@ -136,10 +138,10 @@ function toggleDone(c){
 }
 function openInfo(c){
   openExercise(c.exId,{
-    head:`<div class="mut sm">${c.target?'Obiettivo '+esc(c.target)+' · ':''}recupero ${mmss(c.rest)}</div>${c.note?`<p class="notebox">${esc(c.note)}</p>`:''}`,
+    head:`<div class="mut sm">${c.target?'Obiettivo '+esc(c.target)+(isCheck(c.exId)?'':' · '):''}${isCheck(c.exId)?'':`recupero ${mmss(c.rest)}`}</div>${c.note?`<p class="notebox">${esc(c.note)}</p>`:''}`,
     foot:c.extra?`<button class="btn wide danger" style="margin-top:14px" data-a="extraDel" data-k="${esc(c.key)}">Rimuovi dall'allenamento di oggi</button>`
       :c.pend?`<button class="btn wide danger" style="margin-top:14px" data-a="pendDrop" data-k="${esc(c.key)}">Togli da ${P0_NAME}</button>`
-      :c.item?(c.entry&&c.entry.postponed?`<button class="btn wide" style="margin-top:14px" data-a="postpone" data-k="${esc(c.key)}">↩ Annulla il rinvio</button>`
+      :c.item&&!isCheck(c.exId)?(c.entry&&c.entry.postponed?`<button class="btn wide" style="margin-top:14px" data-a="postpone" data-k="${esc(c.key)}">↩ Annulla il rinvio</button>`
         :`<button class="btn wide" style="margin-top:14px" data-a="postpone" data-k="${esc(c.key)}">⏭ Rimanda a ${P0_NAME}</button>`):''});
 }
 
@@ -177,7 +179,7 @@ export const actions = {
     const inG=x=>x===c||(c.ss&&x.ss&&x.ss.label===c.ss.label);
     openSheet(`<div class="sheet-h"><b class="grow">🔗 Superset per oggi</b><button class="icon" data-a="closeSheet" aria-label="Chiudi">✕</button></div>
     <p class="mut sm">Scegli gli esercizi da fare in serie con <b>${esc(exName(c.exId))}</b>, nell'ordine della scheda. Vale solo per l'allenamento di oggi: il programma non cambia.</p>
-    <div class="sspick">${cards.map(x=>`<label><input type="checkbox" data-ssk="${esc(x.key)}"${inG(x)?' checked':''}${x===c?' disabled':''}><span class="grow">${esc(exName(x.exId))}</span>${x.ss&&!inG(x)?`<span class="sstag">${x.ss.label}</span>`:''}</label>`).join('')}</div>
+    <div class="sspick">${cards.filter(x=>!isCheck(x.exId)).map(x=>`<label><input type="checkbox" data-ssk="${esc(x.key)}"${inG(x)?' checked':''}${x===c?' disabled':''}><span class="grow">${esc(exName(x.exId))}</span>${x.ss&&!inG(x)?`<span class="sstag">${x.ss.label}</span>`:''}</label>`).join('')}</div>
     <button class="btn wide acc" data-a="ssSave" data-k="${esc(c.key)}">Salva</button>`)},
   ssSave:d=>{const cards=cardsFor(ui.day),c=cards.find(x=>x.key===d.k);if(!c)return;
     const sel=[c.key,...[...document.querySelectorAll('[data-ssk]:checked')].map(i=>i.dataset.ssk).filter(k=>k!==c.key)];

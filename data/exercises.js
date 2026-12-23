@@ -60,6 +60,7 @@ export const LIBRARY = [
     X('Rematore manubrio','M','dor rom','dpost bic','avb'),
     X('Rematore su panca inclinata','M','rom dor','dpost bic trap'),
     X('T-bar row','B','dor rom','trap dpost bic','lom'),
+    X('High row','K','dor','rom dpost bic'),
     X('Rematore alla macchina','K','dor rom','bic dpost'),
     X('Rematore al cavo a un braccio','C','dor','rom bic','obl'),
     X('Pulley basso','C','dor rom','bic dpost trap','lom'),
@@ -169,6 +170,7 @@ export const LIBRARY = [
     X('Woodchopper ai cavi','C','obl','abs dant')
   ]),
   ...section('Altro', () => [
+    {...X('Riscaldamento','L',''),check:true}, // solo spunta, senza serie
     X('Kettlebell swing','KB','glu fem','lom dant','abs avb'),
     X('Farmer walk','M','avb trap','abs obl','qua glu pol'),
     X('Thruster con manubri','M','qua dant','glu tri','abs'),

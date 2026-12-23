@@ -1,7 +1,7 @@
 // Schermata "Diario": calendario (settimana o mese) ed esercizi svolti nel giorno selezionato.
 // Dal diario si modificano le serie dei giorni passati e si recuperano allenamenti non registrati.
 import { DAY, $, esc, uid, num, fmt, dF, cap, rel, dayStart, weekStart, addDays, toast } from './util.js';
-import { S, FREE, save, exObj, exName, dayById, sessionOn, sessionsOn, prevSets, recomputePRs, logged } from './store.js';
+import { S, FREE, save, exObj, exName, dayById, isCheck, sessionOn, sessionsOn, prevSets, recomputePRs, logged } from './store.js';
 import { ui, render, openSheet, closeSheet, openPicker } from './ui.js';
 import { GROUP_COLORS } from './train.js';
 import { thumbIn } from './exercise.js';
@@ -51,7 +51,7 @@ export function vDiary(){
     h+=s.entries.map(e=>`<button class="card drow" data-a="dEntry" data-s="${s.id}" data-e="${e.id}">${thumb(e.exId)}
       <span class="grow"><span class="row" style="gap:6px;flex-wrap:wrap">${e.done?'<span class="ok-badge">Completato</span>':''}${s.prs.includes(e.exId)&&e.done?'<span class="badge" style="margin:0">RECORD</span>':''}</span>
       <b class="dname">${esc(exName(e.exId))}</b>
-      <span class="dsets">${e.sets.length?e.sets.map((x,j)=>`<span>${ord(j)}: ${setTxt(x)}</span>`).join(''):'<span class="mut">Nessuna serie: tocca per compilare</span>'}</span></span>
+      <span class="dsets">${e.sets.length?e.sets.map((x,j)=>`<span>${ord(j)}: ${setTxt(x)}</span>`).join(''):isCheck(e.exId)?'':'<span class="mut">Nessuna serie: tocca per compilare</span>'}</span></span>
       <span class="chev" aria-hidden="true">›</span></button>`).join('');
     h+=`</div>`;
   });
@@ -67,7 +67,7 @@ function openEntry(sid,eid){
   openSheet(`<div class="sheet-h">${thumb(e.exId)}<b>${esc(exName(e.exId))}</b><button class="icon" data-a="exOpen" data-id="${e.exId}" aria-label="Scheda esercizio">ⓘ</button><button class="icon" data-a="closeSheet" aria-label="Chiudi">✕</button></div>
   <div class="mut sm">${cap(dF(s.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))} · ${esc(s.name)}</div>
   <ol class="sets">${e.sets.map((x,j)=>`<li><button class="setline" data-a="dSet" data-s="${s.id}" data-e="${e.id}" data-j="${j}"><span class="mut">${ord(j)}</span><b>${setTxt(x)}</b><span class="mut">✎</span></button></li>`).join('')}</ol>
-  <div class="addform"><label>Rip<input id="dReps" inputmode="numeric" autocomplete="off" value="${esc(ui.dDraft.reps)}"></label><label>kg<input id="dKg" inputmode="decimal" autocomplete="off" value="${esc(ui.dDraft.kg)}"></label><button class="btn acc" data-a="dAddSet" data-s="${s.id}" data-e="${e.id}">+ Serie</button></div>
+  ${isCheck(e.exId)?'':`<div class="addform"><label>Rip<input id="dReps" inputmode="numeric" autocomplete="off" value="${esc(ui.dDraft.reps)}"></label><label>kg<input id="dKg" inputmode="decimal" autocomplete="off" value="${esc(ui.dDraft.kg)}"></label><button class="btn acc" data-a="dAddSet" data-s="${s.id}" data-e="${e.id}">+ Serie</button></div>`}
   <button class="btn wide${e.done?'':' acc'}" style="margin-top:14px" data-a="dDone" data-s="${s.id}" data-e="${e.id}">${e.done?'Togli la spunta':'✓ Segna come completato'}</button>
   <button class="btn wide danger" data-a="dDel" data-s="${s.id}" data-e="${e.id}">Elimina l'esercizio da questo giorno</button>`);
 }
@@ -111,7 +111,7 @@ export const actions = {
     e.sets.push({kg,reps});refresh(d.s,d.e)},
   dDone:d=>{const [s,e]=findEntry(d.s,d.e);if(!e)return;
     if(e.done){e.done=false;delete e.doneAt;refresh(d.s,d.e);return}
-    if(!e.sets.length){toast('Aggiungi almeno una serie');return}
+    if(!e.sets.length&&!isCheck(e.exId)){toast('Aggiungi almeno una serie');return}
     e.done=true;e.doneAt=Date.now();recomputePRs();toast(s.prs.includes(e.exId)?'🏆 Nuovo record!':'Esercizio completato ✓');refresh(d.s,d.e)},
   dDel:d=>{const [s,e]=findEntry(d.s,d.e);if(!e)return;if(e.sets.length&&!confirm(`Eliminare ${exName(e.exId)} e le sue serie da questo giorno?`))return;
     s.entries=s.entries.filter(x=>x!==e);dropIfEmpty(s);refresh()},

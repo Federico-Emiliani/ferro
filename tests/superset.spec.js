@@ -14,12 +14,12 @@ const V3 = JSON.stringify({
 const onDot = page => page.locator('.dots .dot').evaluateAll(l => l.findIndex(d => d.classList.contains('on')));
 const stored = page => page.evaluate(() => JSON.parse(localStorage.getItem('ferro.v1')));
 
-test('migrazione v3 → v4: superset a lettere, copia di sicurezza', async ({ page }) => {
+test('migrazione v3 → v5: superset a lettere, copia di sicurezza', async ({ page }) => {
   await seed(page, V3);
   await page.goto('./');
   await expect(card(page, 0)).toContainText('Superset A · 1 di 2');
   const d = await stored(page);
-  expect(d.v).toBe(4);
+  expect(d.v).toBe(5);
   expect(d.program.days[0].items.map(i => [i.ss ?? '', 'link' in i])).toEqual([['A', false], ['A', false], ['', false], ['', false]]);
   expect(d.pending).toEqual([]);
   expect(await page.evaluate(() => localStorage.getItem('ferro.v3.backup'))).toBe(V3);
@@ -33,7 +33,7 @@ test('superset non consecutivi nel programma e superset solo per oggi', async ({
   await page.locator('[data-a="editDay"]').click();
   await page.locator('[data-a="itemSS"][data-k="3"][data-v="A"]').click();
   await expect(page.locator('.exhead .sstag')).toHaveText(['A1', 'A2', 'A3']);
-  await expect(page.locator('.ssedit select[disabled]')).toHaveCount(2); // recupero solo sull'ultimo del gruppo
+  await expect(page.locator('.ssedit select')).toHaveCount(3); // ogni esercizio del gruppo ha il suo recupero
   await page.locator('[data-a="saveDay"]').click();
   expect((await stored(page)).program.days[0].items.map(i => i.ss ?? '')).toEqual(['A', 'A', '', 'A']);
 

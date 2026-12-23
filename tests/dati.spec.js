@@ -25,12 +25,12 @@ test('migrazione v1 → v2 dei dati sul telefono, senza perdite', async ({ page 
   await expect(page.locator('.prrow')).toHaveText([/Panca Larsen.*62,5×10.*83/, /Panca piana bilanciere.*85×6.*102/, /Squat bilanciere.*100×5.*117/]);
 
   await page.locator('header [data-a="settings"]').click();
-  await expect(page.locator('#sheetPanel')).toContainText('Acciaio nero v5.0 · 3 allenamenti · 141 esercizi');
+  await expect(page.locator('#sheetPanel')).toContainText('Acciaio nero v5.1 · 3 allenamenti · 143 esercizi');
 
   // dati salvati in formato v2 e copia di sicurezza dei dati v1
   const { v2, v1 } = await page.evaluate(() => ({ v2: JSON.parse(localStorage.getItem('ferro.v1')), v1: localStorage.getItem('ferro.v1.backup') }));
   expect(v1).toBe(BACKUP_V1);
-  expect(v2.v).toBe(4);
+  expect(v2.v).toBe(5);
   expect(v2.exercises.map(x => x.slug ?? (x.custom && 'personale'))).toEqual(['panca-piana-bilanciere', 'squat-bilanciere', 'trazioni-alla-sbarra', 'personale']);
   expect(v2.templates).toBeUndefined();
   expect(v2.active).toBeUndefined();
@@ -76,7 +76,7 @@ test('import di un backup v1 dal menu', async ({ page, dialogs }) => {
   await expect(page.locator('#toast')).toHaveText('Backup importato');
   await expect(page.locator('.daytab')).toHaveText(['Scheda A – Petto', 'Scheda B – Gambe', 'Libero']);
   const v = await page.evaluate(() => JSON.parse(localStorage.getItem('ferro.v1')).v);
-  expect(v).toBe(4);
+  expect(v).toBe(5);
 });
 
 test('il timer di recupero suona alla scadenza', async ({ page }) => {

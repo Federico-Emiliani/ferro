@@ -213,9 +213,10 @@ details.newex .inp,details.newex .btn{margin-top:8px}
 .xcard.ss{border-left:4px solid var(--acc)}
 .ssedit{border-left:4px solid var(--acc)}
 .pill.ssnext{color:var(--acc);flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:44px;text-align:left}
-.xcard.ss .badges{flex-wrap:nowrap}
+.xcard.ss .badges:not(:has(.row2)){flex-wrap:nowrap}
 button.sstag{border:0;font:inherit;font-size:12px;font-weight:700;min-height:0;cursor:pointer}
 .xhead button.sstag{padding:3px 8px}
+.pill.ssnext.row2{flex:1 0 100%;order:9}
 .pill.ssbtn{color:var(--acc);padding:0 13px}
 .ssrow{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
 .ssrow .lbl{margin:0 6px 0 0}

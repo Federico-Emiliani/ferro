@@ -1,7 +1,7 @@
 # Acciaio nero (ex Ferro) – Specifiche funzionali
 
 Documento di riferimento per lo sviluppo. Aggiornarlo quando si decide o si cambia qualcosa.
-Ultimo aggiornamento: 14 dicembre 2026 (Fase 6, v5.0).
+Ultimo aggiornamento: 23 dicembre 2026 (Fase 7, v5.1).
 
 Dalla v5.0 l'app si chiama **Acciaio nero**. Repository, indirizzo (`/ferro/`), chiave dei dati (`ferro.v1`) e nomi tecnici restano "ferro".
 
@@ -15,7 +15,7 @@ App personale per la palestra di Federico, da usare sul telefono **Android** dur
 - **Pubblicazione**: GitHub Pages. Ogni `git push` su `main` aggiorna l'app.
 - **Riferimento**: l'app *Wellness in cloud*, usata finora. Gli screen sono in `docs/riferimento/`, solo in locale e fuori dal repository.
 
-## 2. Stato attuale (v5.0)
+## 2. Stato attuale (v5.1)
 
 Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `util`, `store`, `ui`, `train`, `timer`, `program`, `diary`, `exercise`, `progress`, `charts`, `settings`), `data/exercises.js` (libreria) e `data/exercise-info.js` (istruzioni). Ci sono anche `sw.js`, il manifest e le icone. I test Playwright sono in `tests/`. Funzioni presenti:
 
@@ -29,16 +29,18 @@ Codice in moduli ES: `index.html` (solo markup), `css/app.css`, `js/` (`main`, `
 - record (1RM stimato con Epley) ricalcolati su tutto lo storico a ogni modifica;
 - progressi: allenamenti per settimana; 1RM, carico max, volume e ripetizioni max per esercizio; elenco record;
 - impostazioni e backup JSON (l'import accetta anche i backup v1);
-- **libreria di 140 esercizi** in italiano con gruppo, attrezzo e muscoli principali/secondari/accessori; il selettore cerca per nome, muscolo e attrezzo;
-- **scheda esercizio** (F6), da ⓘ nella card, dal Diario e da Progressi: schema muscolare fronte/retro, istruzioni in sei sezioni (scritte per 43 esercizi della libreria su 140, più 4 testi predefiniti per esercizi personali; le altre in arrivo a gruppi), storico con record, grafico del 1RM e sessioni;
+- **libreria di 142 esercizi** in italiano con gruppo, attrezzo e muscoli principali/secondari/accessori; il selettore cerca per nome, muscolo e attrezzo;
+- **scheda esercizio** (F6), da ⓘ nella card, dal Diario e da Progressi: schema muscolare fronte/retro, istruzioni in sei sezioni (scritte per 51 esercizi della libreria su 142, più 4 testi predefiniti per esercizi personali; le altre in arrivo a gruppi), storico con record, grafico del 1RM e sessioni;
 - **esercizi personali** modificabili: nome, gruppo, attrezzo, muscoli (toccandoli sullo schema o nell'elenco) e testi; si possono eliminare (vengono tolti anche dal programma e dal diario, con conferma).
-- **immagini delle posizioni iniziale e finale** (F6, Fase 4) per 124 esercizi su 140, nella sezione "Esecuzione" della scheda, ingrandibili con un tocco; anteprima dell'esercizio nelle card, nel Diario e nel selettore; schermata "Crediti e licenze" nelle impostazioni;
+- **immagini delle posizioni iniziale e finale** (F6, Fase 4) per 124 esercizi su 142, nella sezione "Esecuzione" della scheda, ingrandibili con un tocco; anteprima dell'esercizio nelle card, nel Diario e nel selettore; schermata "Crediti e licenze" nelle impostazioni;
 - **foto personali** (inizio e fine) per gli esercizi creati dall'utente, salvate in IndexedDB e incluse nel backup.
-- **superset** a lettere (Fase 5, esteso nella Fase 6): nel programma ogni esercizio può avere una lettera A–D; quelli con la stessa lettera sono in superset anche se non consecutivi, nell'ordine della scheda; recupero solo sull'ultimo del gruppo. In allenamento le card del gruppo sono accostate, pallini raggruppati, passaggio automatico al successivo del gruppo dopo ogni serie (salta i completati); timer sempre manuale. Dal pulsante 🔗 della card (o dall'etichetta "Superset A") si cambiano i superset **solo per l'allenamento di oggi**;
+- **superset** a lettere (Fase 5, esteso nella Fase 6): nel programma ogni esercizio può avere una lettera A–D; quelli con la stessa lettera sono in superset anche se non consecutivi, nell'ordine della scheda; ogni esercizio del gruppo ha il suo recupero (jump set), "nessuno" se si passa subito al successivo. In allenamento le card del gruppo sono accostate, pallini raggruppati, passaggio automatico al successivo del gruppo dopo ogni serie (salta i completati); timer sempre manuale. Dal pulsante 🔗 della card (o dall'etichetta "Superset A") si cambiano i superset **solo per l'allenamento di oggi**;
 - **Palestra 0** (Fase 6): esercizi in sospeso da recuperare, in una scheda speciale prima di Palestra 1, visibile solo quando serve, con il numero degli esercizi. Ci finiscono in automatico, dal giorno dopo, gli esercizi di un allenamento iniziato rimasti senza serie o non spuntati con meno serie del previsto, e a mano con "⏭ Rimanda a Palestra 0" (dalla scheda ⓘ). Escono quando vengono fatti lì (spunta o tutte le serie), quando si scartano, o quando si rifà lo stesso giorno del programma;
+- **Riscaldamento** (v5.1): esercizio della libreria da sola spunta, con il circuito nella nota; niente serie, non va in Palestra 0 né nei progressi;
+- **archivio delle schede** (v5.1), in Programma: la scheda ha un nome ("Gestisci scheda") e si può archiviare; una scheda archiviata si riprende, si usa come base per una nuova (copia) o si elimina. Quando se ne riprende una, quella in uso passa in archivio. Storico e Palestra 0 non cambiano;
 - **foto personali anche per gli esercizi della libreria senza disegni** (v4.2), ad esempio le macchine della propria palestra.
 
-I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 3). Le migrazioni v1 → v2 → v3 sono automatiche. Prima di migrare, l'app salva i dati originali in `ferro.v<versione>.backup` (`ferro.v1.backup`, `ferro.v2.backup`). Dalla v3 gli esercizi della libreria sono collegati per codice fisso (slug): gli aggiornamenti della libreria arrivano anche agli esercizi già usati. **Le versioni nuove devono migrare i dati senza perderli.**
+I dati stanno in `localStorage`, chiave `ferro.v1`, con schema versionato in `S.v` (attuale: 5). Le migrazioni da v1 a v5 sono automatiche. Prima di migrare, l'app salva i dati originali in `ferro.v<versione>.backup` (`ferro.v1.backup`, `ferro.v2.backup`). Dalla v3 gli esercizi della libreria sono collegati per codice fisso (slug): gli aggiornamenti della libreria arrivano anche agli esercizi già usati. **Le versioni nuove devono migrare i dati senza perderli.**
 
 ## 3. Funzioni richieste
 
@@ -152,6 +154,7 @@ Ogni esercizio deve poter avere: nome IT, gruppo, attrezzo, muscoli {principali,
 | 4 ✅ | Immagini degli esercizi (fonte decisa in §4) | Anteprime nelle card e nel diario |
 | 5 ✅ | Extra P3: solo il superset | Superset nel programma e nell'allenamento |
 | 6 🔄 | Superset liberi e per oggi, Palestra 0, nome "Acciaio nero" (v5.0, in prova sul telefono) | Recupero degli esercizi saltati |
+| 7 🔄 | Jump set, Riscaldamento, archivio delle schede (v5.1) | Nuova scheda a 3 sedute |
 
 Ogni fase si chiude con: test superati, deploy, prova sul telefono, aggiornamento di questo documento.
 
@@ -229,5 +232,12 @@ Prese il 14/12/2026 (Fase 6, v5.0):
 49. Uscita da Palestra 0: fatto lì, scartato, o rifatto lo stesso giorno del programma. Recupero: quello della scheda, o quello predefinito se nel superset era vuoto.
 50. Schema v4 (migrazione da v3 con copia in `ferro.v3.backup`): `ss` sugli esercizi del programma al posto di `link`; `S.pending`; sulle sessioni `ss` e `scanned`; sulle voci `pendId` e `postponed`. Gli allenamenti già passati al momento della migrazione non generano esercizi in sospeso.
 51. Nome "Acciaio nero". Icone rinominate (`-v2`) per costringere Android ad aggiornare l'icona dell'app installata.
+
+Prese il 23/12/2026 (Fase 7, v5.1):
+52. Nuova scheda di Federico: 3 sedute (A, B, C) a rotazione nelle mattine dal lunedì al venerdì, esercizi a coppie in **jump set** con 30 s dopo ogni serie, anche dopo il secondo esercizio. Superato il punto 39: il badge ⏱ compare su ogni esercizio del superset che ha un recupero. L'avvio resta manuale.
+53. Riscaldamento in una sola card, da spuntare, con il circuito nella nota (campo `check` nella libreria).
+54. Le vecchie schede vanno in archivio (`S.archive`), da riprendere o usare come base. La scheda attiva resta una sola. Gli esercizi già in Palestra 0 restano anche se la loro scheda è archiviata.
+55. Schema v5 (migrazione da v4 con copia in `ferro.v4.backup`): `program.name` e `archive`.
+56. Limiti inferiori delle ripetizioni proposti da Claude: 10 → 8-10, 12 → 10-12, 15 → 12-15.
 
 Aperte: nessuna. Annotare qui le prossime.
